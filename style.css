@@ -1,0 +1,122 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 14px;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #1f2d3d;
+}
+
+.card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(23, 54, 93, 0.08);
+}
+
+h1 { margin: 0 0 6px; color: #17365d; }
+.subtitle { margin: 0 0 14px; font-size: 14px; color: #52657a; }
+
+label { display: block; margin-top: 12px; font-weight: bold; }
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+button {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #1769aa;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 13px;
+}
+button:hover { background: #125388; }
+
+button.secondary { background: #e9eef5; color: #17365d; }
+button.secondary:hover { background: #dce5f0; }
+
+.locate-btn { margin-top: 8px; }
+.section-block { margin-top: 16px; }
+.section-title { margin: 0 0 8px; font-size: 13px; font-weight: bold; color: #4a5a6a; }
+
+.chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.vehicle-btn, .filter-btn {
+  background: #f8fafc;
+  color: #17365d;
+  border: 1px solid #cbd5e1;
+}
+.vehicle-btn.active, .filter-btn.active {
+  background: #1769aa;
+  color: #fff;
+  border-color: #1769aa;
+}
+
+.fare-box {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.fare-box label { margin-top: 0; font-size: 13px; }
+
+.fare-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.fare-row input { max-width: 170px; margin-top: 0; }
+.fare-summary { font-weight: bold; color: #17365d; }
+
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+#message { margin-top: 14px; color: #334e5e; line-height: 1.5; }
+
+.routes-box { margin-top: 14px; }
+.routes-list { display: flex; flex-direction: column; gap: 8px; }
+
+.route-item {
+  text-align: left;
+  background: #f8fafc;
+  color: #17365d;
+  border: 1px solid #cbd5e1;
+  padding: 10px 12px;
+}
+.route-item.active {
+  background: #e6f0fa;
+  border-color: #1769aa;
+}
+
+.stops-summary {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.map-box {
+  margin-top: 18px;
+  height: 460px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
