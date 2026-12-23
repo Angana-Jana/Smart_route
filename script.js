@@ -10,11 +10,13 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
+  // Primary: OpenStreetMap (no API key required)
   const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
 
+  // Fallback: OpenTopoMap
   const topoFallback = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17,
     attribution: "&copy; OpenTopoMap contributors"
@@ -31,25 +33,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const routeLayer = L.layerGroup().addTo(map);
   const stopsLayer = L.layerGroup().addTo(map);
 
-  const pickEl = (ids) => {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) return el;
-    }
-    return null;
-  };
-
-  const homeInput = pickEl(["home", "startInput", "origin", "fromInput", "source"]);
-  const destInput = pickEl(["destination", "destInput", "toInput", "target"]);
-  const findBtn = pickEl(["findBtn", "findRoutesBtn", "searchBtn", "routeBtn"]);
-  const swapBtn = pickEl(["swapBtn", "swap"]);
-  const clearBtn = pickEl(["clearBtn", "clear"]);
-  const locateBtn = pickEl(["locateBtn", "detectLocationBtn", "geoBtn", "currentLocationBtn"]);
-  const distanceEl = pickEl(["distanceKm", "distanceText", "distance"]);
-  const fareEl = pickEl(["fareSummary", "fareText", "fare"]);
-  const statusEl = pickEl(["message", "statusText", "status"]);
-  const routesBox = pickEl(["possibleRoutes", "routeOptions", "routesList"]);
-  const summaryEl = pickEl(["stopsSummary", "pinsSummary", "filterSummary"]);
+  const startingInput = document.getElementById("startingPoint");
+  const destinationInput = document.getElementById("destination");
+  const locateBtn = document.getElementById("locateBtn");
+  const findRouteBtn = document.getElementById("findRouteBtn");
+  const swapBtn = document.getElementById("swapBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const distanceValue = document.getElementById("distanceValue");
+  const fareValue = document.getElementById("fareValue");
+  const statusMessage = document.getElementById("statusMessage");
+  const routesBox = document.getElementById("routesBox");
+  const routesList = document.getElementById("routesList");
+  const stopsSummary = document.getElementById("stopsSummary");
 
   const OVERPASS_MIRRORS = [
     "https://overpass-api.de/api/interpreter",
@@ -58,48 +53,43 @@ document.addEventListener("DOMContentLoaded", () => {
     "https://lz4.overpass-api.de/api/interpreter"
   ];
 
-  const FARE_RATES = {
-    driving: { base: 40, perKm: 12, profile: "driving" },
-    car: { base: 40, perKm: 12, profile: "driving" },
-    bike: { base: 20, perKm: 6, profile: "driving" },
-    cab: { base: 50, perKm: 18, profile: "driving" },
-    auto: { base: 30, perKm: 10, profile: "driving" },
-    bus: { base: 10, perKm: 2.5, profile: "driving" },
-    walking: { base: 0, perKm: 0, profile: "walking" }
+  const VEHICLE_CONFIG = {
+    car: { base: 30, profile: "driving" },
+    cab: { base: 40, profile: "driving" },
+    bus: { base: 10, profile: "driving" },
+    walk: { base: 0, profile: "walking" }
   };
 
-  let currentVehicle = "driving";
+  let currentVehicle = "car";
+  let currentRate = 8;
   let currentRoutes = [];
   let currentStops = [];
-  let activeFilter = "all";
+  let selectedFilters = new Set(["all"]);
+  let currentCoords = null;
   let currentMarker = null;
+  let activeRouteIndex = 0;
+  let lastStart = null;
+  let lastEnd = null;
 
   function setStatus(text) {
-    if (statusEl) statusEl.textContent = text;
+    if (statusMessage) statusMessage.textContent = text;
   }
 
-  function getVehicleConfig() {
-    const activeBtn = document.querySelector(".vehicle-btn.active, [data-vehicle].active");
-    const v = (activeBtn?.dataset?.vehicle || currentVehicle || "driving").toLowerCase();
-    currentVehicle = FARE_RATES[v] ? v : "driving";
-    return FARE_RATES[currentVehicle];
-  }
-
-  function updateFare(km) {
-    const cfg = getVehicleConfig();
-    const fare = currentVehicle === "walking" ? 0 : Math.round(cfg.base + km * cfg.perKm);
-    if (distanceEl) {
-      if (distanceEl.tagName === "INPUT") distanceEl.value = `${km.toFixed(1)} km`;
-      else distanceEl.textContent = `${km.toFixed(1)} km`;
+  function updateFareDisplay(km) {
+    if (distanceValue) {
+      distanceValue.textContent = `${km.toFixed(1)} km`;
     }
-    if (fareEl) fareEl.textContent = `₹${fare}`;
+    if (fareValue) {
+      const fare = currentVehicle === "walk" ? 0 : Math.round(VEHICLE_CONFIG[currentVehicle].base + km * currentRate);
+      fareValue.textContent = `₹${fare}`;
+    }
   }
 
   function parseCoords(text) {
-    const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-    if (!m) return null;
-    const lat = parseFloat(m[1]);
-    const lon = parseFloat(m[2]);
+    const match = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (!match) return null;
+    const lat = parseFloat(match[1]);
+    const lon = parseFloat(match[2]);
     if (Number.isNaN(lat) || Number.isNaN(lon)) return null;
     return { lat, lon, label: text.trim() };
   }
@@ -107,6 +97,10 @@ document.addEventListener("DOMContentLoaded", () => {
   async function geocodePlace(query) {
     const direct = parseCoords(query);
     if (direct) return direct;
+
+    if (currentCoords && query.toLowerCase().includes("current location")) {
+      return { lat: currentCoords.lat, lon: currentCoords.lon, label: query };
+    }
 
     const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
     const res = await fetch(url, { headers: { Accept: "application/json" } });
@@ -142,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = await res.json();
     const routes = Array.isArray(data.routes) ? data.routes : [];
 
+    // Fallback detour if OSRM only returns 1 route
     if (routes.length === 1 && routes[0]?.geometry?.coordinates?.length > 12) {
       const coords = routes[0].geometry.coordinates;
       const mid = coords[Math.floor(coords.length / 2)];
@@ -164,10 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
             break;
           }
         } catch {
-          // Next detour
+          // Try next detour
         }
       }
     }
+
     return routes;
   }
 
@@ -268,8 +264,17 @@ document.addEventListener("DOMContentLoaded", () => {
     return results;
   }
 
-  function renderStops(filter = activeFilter) {
-    activeFilter = filter;
+  function matchesFilters(stopType) {
+    if (selectedFilters.has("all")) return true;
+    for (const f of selectedFilters) {
+      if (f === "medical" && (stopType === "pharmacy" || stopType === "hospital")) return true;
+      if (f === "food" && (stopType === "restaurant" || stopType === "cafe")) return true;
+      if (f === stopType) return true;
+    }
+    return false;
+  }
+
+  function renderStops() {
     stopsLayer.clearLayers();
 
     const colors = {
@@ -282,14 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
       fuel: "#b91c1c"
     };
 
-    const visible =
-      filter === "all"
-        ? currentStops
-        : currentStops.filter((s) => {
-            if (filter === "medical") return s.type === "pharmacy" || s.type === "hospital";
-            if (filter === "food") return s.type === "restaurant" || s.type === "cafe";
-            return s.type === filter;
-          });
+    const visible = currentStops.filter((s) => matchesFilters(s.type));
 
     for (const s of visible) {
       L.circleMarker([s.lat, s.lon], {
@@ -308,9 +306,11 @@ document.addEventListener("DOMContentLoaded", () => {
       return acc;
     }, {});
 
-    if (summaryEl) {
-      summaryEl.textContent =
-        `Showing ${visible.length} pins (${filter.toUpperCase()}) — ` +
+    if (stopsSummary) {
+      const label = selectedFilters.has("all") ? "ALL" : Array.from(selectedFilters).join(", ").toUpperCase();
+      stopsSummary.style.display = "block";
+      stopsSummary.textContent =
+        `Showing ${visible.length} pins (${label}) — ` +
         `${counts.pharmacy || 0} Pharmacy · ${counts.hospital || 0} Hospital · ` +
         `${counts.restaurant || 0} Restaurant · ${counts.cafe || 0} Cafe · ` +
         `${counts.atm || 0} ATM · ${counts.bank || 0} Bank · ${counts.fuel || 0} Fuel`;
@@ -320,6 +320,14 @@ document.addEventListener("DOMContentLoaded", () => {
   async function selectRoute(index, start, end) {
     const route = currentRoutes[index];
     if (!route) return;
+
+    activeRouteIndex = index;
+    lastStart = start;
+    lastEnd = end;
+
+    document.querySelectorAll(".route-option-btn").forEach((btn, i) => {
+      btn.classList.toggle("active", i === index);
+    });
 
     routeLayer.clearLayers();
     const latLngs = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
@@ -337,7 +345,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const km = (route.distance || 0) / 1000;
     const min = Math.round((route.duration || 0) / 60);
-    updateFare(km);
+    updateFareDisplay(km);
+
+    setStatus(`Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) — scanning stops...`);
 
     const bbox = buildBboxFromCoords(route.geometry.coordinates);
     const overpassRes = await fetchStopsOverpass(bbox);
@@ -357,46 +367,49 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .filter(Boolean);
 
-      renderStops(activeFilter);
+      renderStops();
       setStatus(`Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) — ${currentStops.length} stops (Overpass).`);
     } else {
       const mid = latLngs[Math.floor(latLngs.length / 2)] || [start.lat, start.lon];
       currentStops = await fetchStopsNominatimFallback(mid[0], mid[1]);
-      renderStops(activeFilter);
-      setStatus(`Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) — ${currentStops.length} stops within ${CORRIDOR_RADIUS_KM} km (OSM fallback).`);
+      renderStops();
+      setStatus(
+        `Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) — ${currentStops.length} stops within ${CORRIDOR_RADIUS_KM} km (OSM fallback).`
+      );
     }
   }
 
   function renderRouteButtons(start, end) {
-    if (!routesBox) return;
-    routesBox.innerHTML = "";
+    if (!routesBox || !routesList) return;
+    routesList.innerHTML = "";
+    routesBox.style.display = currentRoutes.length ? "block" : "none";
 
     currentRoutes.forEach((r, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "route-option-btn";
+      btn.className = "route-option-btn" + (idx === 0 ? " active" : "");
       const km = ((r.distance || 0) / 1000).toFixed(1);
       const min = Math.round((r.duration || 0) / 60);
       btn.textContent = r.isApproxAlt
         ? `Route ${idx + 1} (Detour): ${km} km · ~${min} min`
         : `Route ${idx + 1}: ${km} km · ~${min} min`;
       btn.addEventListener("click", () => selectRoute(idx, start, end));
-      routesBox.appendChild(btn);
+      routesList.appendChild(btn);
     });
   }
 
   async function runSearch() {
-    const homeVal = homeInput?.value?.trim();
-    const destVal = destInput?.value?.trim();
-    if (!homeVal || !destVal) {
+    const startVal = startingInput?.value?.trim();
+    const destVal = destinationInput?.value?.trim();
+    if (!startVal || !destVal) {
       setStatus("Please enter both starting point and destination.");
       return;
     }
 
     try {
-      setStatus("Finding routes and corridor stops...");
-      const cfg = getVehicleConfig();
-      const [start, end] = await Promise.all([geocodePlace(homeVal), geocodePlace(destVal)]);
+      setStatus("Finding possible routes and corridor stops...");
+      const cfg = VEHICLE_CONFIG[currentVehicle] || VEHICLE_CONFIG.car;
+      const [start, end] = await Promise.all([geocodePlace(startVal), geocodePlace(destVal)]);
       currentRoutes = await fetchOsrmRoutes(cfg.profile, start, end);
 
       if (!currentRoutes.length) {
@@ -422,7 +435,11 @@ document.addEventListener("DOMContentLoaded", () => {
       async (pos) => {
         const lat = pos.coords.latitude;
         const lon = pos.coords.longitude;
-        if (homeInput) homeInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        currentCoords = { lat, lon };
+
+        if (startingInput && !startingInput.value.trim()) {
+          startingInput.value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        }
 
         if (currentMarker) map.removeLayer(currentMarker);
         currentMarker = L.circleMarker([lat, lon], {
@@ -435,14 +452,14 @@ document.addEventListener("DOMContentLoaded", () => {
         map.setView([lat, lon], 14);
 
         const placeName = await reverseGeocode(lat, lon);
-        if (homeInput) homeInput.value = placeName;
+        if (startingInput) startingInput.value = placeName;
         setStatus(`Location detected: ${placeName}`);
       },
       (err) => {
         if (err.code === 1) {
-          setStatus("Location permission blocked. Allow Location in browser site settings or type manually.");
+          setStatus("Location permission blocked. Allow Location in browser settings or type manually.");
         } else if (err.code === 3) {
-          setStatus("Location request timed out. Try again or type starting point.");
+          setStatus("Location timed out. Try again or type starting point.");
         } else {
           setStatus("Could not detect location. Type starting point manually.");
         }
@@ -451,39 +468,73 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  document.querySelectorAll(".vehicle-btn, [data-vehicle]").forEach((btn) => {
+  // Vehicle buttons
+  document.querySelectorAll("#vehicleGroup .chip-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".vehicle-btn, [data-vehicle]").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("#vehicleGroup .chip-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      currentVehicle = (btn.dataset.vehicle || "driving").toLowerCase();
-      if (homeInput?.value?.trim() && destInput?.value?.trim()) runSearch();
+      currentVehicle = btn.dataset.vehicle || "car";
+      currentRate = parseFloat(btn.dataset.rate || "0") || 0;
+
+      if (currentRoutes[activeRouteIndex]) {
+        updateFareDisplay((currentRoutes[activeRouteIndex].distance || 0) / 1000);
+      }
+      if (startingInput?.value?.trim() && destinationInput?.value?.trim()) {
+        runSearch();
+      }
     });
   });
 
-  document.querySelectorAll("[data-filter]").forEach((btn) => {
+  // Multi-select filter buttons
+  document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderStops((btn.dataset.filter || "all").toLowerCase());
+      const f = (btn.dataset.filter || "all").toLowerCase();
+
+      if (f === "all") {
+        selectedFilters = new Set(["all"]);
+        document.querySelectorAll("#filterGroup .filter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === "all");
+        });
+      } else {
+        selectedFilters.delete("all");
+        document.querySelector('#filterGroup .filter-btn[data-filter="all"]')?.classList.remove("active");
+
+        if (selectedFilters.has(f)) {
+          selectedFilters.delete(f);
+          btn.classList.remove("active");
+        } else {
+          selectedFilters.add(f);
+          btn.classList.add("active");
+        }
+
+        if (selectedFilters.size === 0) {
+          selectedFilters.add("all");
+          document.querySelector('#filterGroup .filter-btn[data-filter="all"]')?.classList.add("active");
+        }
+      }
+
+      renderStops();
     });
   });
 
-  if (findBtn) findBtn.addEventListener("click", runSearch);
+  if (findRouteBtn) findRouteBtn.addEventListener("click", runSearch);
 
   if (swapBtn) {
     swapBtn.addEventListener("click", () => {
-      if (!homeInput || !destInput) return;
-      const tmp = homeInput.value;
-      homeInput.value = destInput.value;
-      destInput.value = tmp;
-      if (homeInput.value.trim() && destInput.value.trim()) runSearch();
+      if (!startingInput || !destinationInput) return;
+      const tmp = startingInput.value;
+      startingInput.value = destinationInput.value;
+      destinationInput.value = tmp;
+      if (startingInput.value.trim() && destinationInput.value.trim()) {
+        runSearch();
+      }
     });
   }
 
   if (clearBtn) {
     clearBtn.addEventListener("click", () => {
-      if (homeInput) homeInput.value = "";
-      if (destInput) destInput.value = "";
+      if (startingInput) startingInput.value = "";
+      if (destinationInput) destinationInput.value = "";
       routeLayer.clearLayers();
       stopsLayer.clearLayers();
       if (currentMarker) {
@@ -492,9 +543,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       currentRoutes = [];
       currentStops = [];
-      if (routesBox) routesBox.innerHTML = "";
-      if (summaryEl) summaryEl.textContent = "";
-      setStatus("Cleared.");
+      lastStart = null;
+      lastEnd = null;
+      if (distanceValue) distanceValue.textContent = "Auto-filled from route";
+      if (fareValue) fareValue.textContent = "₹0";
+      if (routesList) routesList.innerHTML = "";
+      if (routesBox) routesBox.style.display = "none";
+      if (stopsSummary) {
+        stopsSummary.textContent = "";
+        stopsSummary.style.display = "none";
+      }
+      setStatus("Ready. Enter starting point and destination.");
     });
   }
 
@@ -502,6 +561,6 @@ document.addEventListener("DOMContentLoaded", () => {
     locateBtn.addEventListener("click", detectCurrentLocation);
   }
 
-  // Optional auto-detect on load (safe fail)
+  // Safe auto-detect on load
   detectCurrentLocation();
 });
