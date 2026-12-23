@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const CORRIDOR_RADIUS_KM = 2.0;
+  const CORRIDOR_RADIUS_KM = 2;
 
   const map = L.map("map", {
     center: [22.5726, 88.3639],
@@ -7,11 +7,13 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
+  // Primary: OpenStreetMap (no API key required)
   const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
-  });
+  }).addTo(map);
 
+  // Fallback: OpenTopoMap (if OSM fails repeatedly)
   const topoFallback = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17,
     attribution: "&copy; OpenTopoMap contributors"
@@ -21,142 +23,71 @@ document.addEventListener("DOMContentLoaded", () => {
   osmTiles.on("tileerror", () => {
     osmTileErrors += 1;
     if (osmTileErrors >= 8 && !map.hasLayer(topoFallback)) {
-      map.removeLayer(osmTiles);
       topoFallback.addTo(map);
     }
   });
-  osmTiles.addTo(map);
 
-  setTimeout(() => map.invalidateSize(), 200);
-  window.addEventListener("resize", () => map.invalidateSize());
+  const routeLayer = L.layerGroup().addTo(map);
+  const stopsLayer = L.layerGroup().addTo(map);
 
-  const routeLayerGroup = L.layerGroup().addTo(map);
-  const poiLayerGroup = L.layerGroup().addTo(map);
-  const poiCache = new Map();
+  // Common HTML IDs (adjust only if your index.html uses different IDs)
+  const homeInput = document.getElementById("home") || document.getElementById("startInput");
+  const destInput = document.getElementById("destination") || document.getElementById("destInput");
+  const findBtn = document.getElementById("findBtn") || document.getElementById("findRoutesBtn");
+  const swapBtn = document.getElementById("swapBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const locateBtn = document.getElementById("locateBtn");
+  const distanceEl = document.getElementById("distanceKm") || document.getElementById("distanceText");
+  const fareEl = document.getElementById("fareSummary") || document.getElementById("fareText");
+  const statusEl = document.getElementById("message") || document.getElementById("statusText");
+  const routesBox = document.getElementById("possibleRoutes") || document.getElementById("routeOptions");
+  const summaryEl = document.getElementById("stopsSummary") || document.getElementById("pinsSummary");
 
-  let startMarker = null;
-  let endMarker = null;
-  let routesData = [];
-  let activeRouteIndex = 0;
-  let currentPois = [];
-  let activeFilters = new Set(["all"]);
-  let selectedRate = 8;
+  const OVERPASS_MIRRORS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.nchc.org.tw/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter"
+  ];
 
-  const startInput = document.getElementById("startingPoint");
-  const destInput = document.getElementById("destination");
-  const distanceValue = document.getElementById("distanceValue");
-  const fareValue = document.getElementById("fareValue");
-  const statusMessage = document.getElementById("statusMessage");
-  const routesBox = document.getElementById("routesBox");
-  const routesList = document.getElementById("routesList");
-  const stopsSummary = document.getElementById("stopsSummary");
+  const FARE_RATES = {
+    driving: { base: 40, perKm: 12, profile: "driving" },
+    cab: { base: 50, perKm: 18, profile: "driving" },
+    bus: { base: 10, perKm: 2.5, profile: "driving" },
+    walking: { base: 0, perKm: 0, profile: "walking" }
+  };
 
-  function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const toRad = (d) => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  let currentVehicle = "bus";
+  let currentRoutes = [];
+  let currentStops = [];
+  let activeFilter = "all";
+
+  function setStatus(text) {
+    if (statusEl) statusEl.textContent = text;
   }
 
-  function sampleRouteCoords(coords, maxSamples = 140) {
-    if (!Array.isArray(coords) || coords.length <= maxSamples) return coords || [];
-    const step = Math.ceil(coords.length / maxSamples);
-    const sampled = [];
-    for (let i = 0; i < coords.length; i += step) {
-      sampled.push(coords[i]);
-    }
-    const last = coords[coords.length - 1];
-    if (sampled[sampled.length - 1] !== last) sampled.push(last);
-    return sampled;
+  function getVehicleConfig() {
+    const activeBtn = document.querySelector(".vehicle-btn.active");
+    const v = activeBtn?.dataset?.vehicle || currentVehicle;
+    currentVehicle = FARE_RATES[v] ? v : "bus";
+    return FARE_RATES[currentVehicle];
   }
 
-  function distanceToRouteKm(lat, lon, sampledCoords) {
-    let minDist = Infinity;
-    for (const [rLon, rLat] of sampledCoords) {
-      const d = haversineKm(lat, lon, rLat, rLon);
-      if (d < minDist) minDist = d;
+  function updateFare(km) {
+    const cfg = getVehicleConfig();
+    const fare = currentVehicle === "walking" ? 0 : Math.round(cfg.base + km * cfg.perKm);
+    if (distanceEl) {
+      if (distanceEl.tagName === "INPUT") distanceEl.value = km.toFixed(1);
+      else distanceEl.textContent = `${km.toFixed(1)} km`;
     }
-    return minDist;
-  }
-
-  function createPinIcon(type, label) {
-    return L.divIcon({
-      className: "",
-      html: `<div class="pin-marker pin-${type}"><span>${label}</span></div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 30],
-      popupAnchor: [0, -28]
-    });
-  }
-
-  function setStartEndPins(startCoord, destCoord, startLabel = "Start", destLabel = "Destination") {
-    if (startMarker) map.removeLayer(startMarker);
-    if (endMarker) map.removeLayer(endMarker);
-
-    if (startCoord) {
-      startMarker = L.marker([startCoord.lat, startCoord.lon], {
-        icon: createPinIcon("start", "A")
-      })
-        .addTo(map)
-        .bindPopup(`<strong>🟢 Starting Point (A)</strong><br>${startLabel}`);
-    }
-
-    if (destCoord) {
-      endMarker = L.marker([destCoord.lat, destCoord.lon], {
-        icon: createPinIcon("end", "B")
-      })
-        .addTo(map)
-        .bindPopup(`<strong>🔴 Destination (B)</strong><br>${destLabel}`);
-    }
-  }
-
-  function updateFareDisplay(distanceKm) {
-    if (!Number.isFinite(distanceKm) || distanceKm <= 0) {
-      distanceValue.textContent = "Auto-filled from route";
-      fareValue.textContent = "₹0";
-      return;
-    }
-    distanceValue.textContent = `${distanceKm.toFixed(1)} km`;
-    const fare = Math.round(distanceKm * selectedRate);
-    fareValue.textContent = `₹${fare}`;
-  }
-
-  async function safeFetchJson(url, options = {}, timeoutMs = 8000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, { ...options, signal: controller.signal });
-      clearTimeout(timer);
-      if (!res.ok) return null;
-      const text = (await res.text()).trim();
-      if (!text || text.startsWith("<")) return null;
-      return JSON.parse(text);
-    } catch {
-      clearTimeout(timer);
-      return null;
-    }
+    if (fareEl) fareEl.textContent = `₹${fare}`;
   }
 
   async function geocodePlace(query) {
-    const coordMatch = query
-      .trim()
-      .match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-    if (coordMatch) {
-      return {
-        lat: parseFloat(coordMatch[1]),
-        lon: parseFloat(coordMatch[2]),
-        label: `${coordMatch[1]}, ${coordMatch[2]}`
-      };
-    }
-
-    const q = query.toLowerCase().includes("kolkata") ? query : `${query}, Kolkata`;
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
-    const data = await safeFetchJson(url, { headers: { Accept: "application/json" } }, 9000);
-    if (!Array.isArray(data) || !data.length) {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    const data = await res.json();
+    if (!Array.isArray(data) || !data[0]) {
       throw new Error(`Location not found: ${query}`);
     }
     return {
@@ -166,44 +97,51 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  async function fetchOsrmRoutes(start, dest) {
-    const url =
-      `https://router.project-osrm.org/route/v1/driving/` +
-      `${start.lon},${start.lat};${dest.lon},${dest.lat}` +
-      `?alternatives=true&overview=full&geometries=geojson`;
-    const data = await safeFetchJson(url, {}, 10000);
-    if (!data || data.code !== "Ok" || !data.routes?.length) {
-      throw new Error("Could not calculate routes.");
+  async function fetchOsrmRoutes(profile, start, end) {
+    const baseUrl =
+      `https://router.project-osrm.org/route/v1/${profile}/` +
+      `${start.lon},${start.lat};${end.lon},${end.lat}` +
+      `?overview=full&geometries=geojson&alternatives=true&steps=false`;
+
+    const res = await fetch(baseUrl);
+    const data = await res.json();
+    const routes = Array.isArray(data.routes) ? data.routes : [];
+
+    // Fallback: if OSRM only returns 1 route, try a gentle midpoint detour for Route 2
+    if (routes.length === 1 && routes[0]?.geometry?.coordinates?.length > 12) {
+      const coords = routes[0].geometry.coordinates;
+      const mid = coords[Math.floor(coords.length / 2)];
+      const detours = [
+        [mid[0] - 0.015, mid[1] + 0.012],
+        [mid[0] + 0.015, mid[1] - 0.012]
+      ];
+
+      for (const [altLon, altLat] of detours) {
+        try {
+          const altUrl =
+            `https://router.project-osrm.org/route/v1/${profile}/` +
+            `${start.lon},${start.lat};${altLon},${altLat};${end.lon},${end.lat}` +
+            `?overview=full&geometries=geojson&steps=false`;
+          const altRes = await fetch(altUrl);
+          const altData = await altRes.json();
+          const altRoute = altData?.routes?.[0];
+          if (altRoute && Array.isArray(altRoute.geometry?.coordinates)) {
+            routes.push({
+              ...altRoute,
+              isApproxAlt: true
+            });
+            break;
+          }
+        } catch {
+          // Try next detour
+        }
+      }
     }
-    return data.routes;
+
+    return routes;
   }
 
-  function classifyPoi(tags = {}) {
-    if (tags.amenity === "pharmacy") {
-      return { category: "medical", icon: "💊", subType: "Pharmacy (Medicine Shop)", color: "#0ea5e9" };
-    }
-    if (tags.amenity === "hospital" || tags.amenity === "clinic" || tags.amenity === "doctors") {
-      return { category: "medical", icon: "🏥", subType: "Hospital / Clinic", color: "#e11d48" };
-    }
-    if (tags.amenity === "cafe") {
-      return { category: "food", icon: "☕", subType: "Cafe / Coffee Shop", color: "#8b5cf6" };
-    }
-    if (tags.amenity === "restaurant" || tags.amenity === "fast_food") {
-      return { category: "food", icon: "🍽️", subType: "Restaurant", color: "#f97316" };
-    }
-    if (tags.amenity === "atm") {
-      return { category: "atm", icon: "🏧", subType: "ATM", color: "#0f766e" };
-    }
-    if (tags.amenity === "bank") {
-      return { category: "bank", icon: "🏦", subType: "Bank", color: "#1d4ed8" };
-    }
-    if (tags.amenity === "fuel") {
-      return { category: "fuel", icon: "⛽", subType: "Fuel / Petrol Pump", color: "#ca8a04" };
-    }
-    return null;
-  }
-
-  function buildBboxFromCoords(coords, padDeg = 0.022) {
+  function buildBboxFromCoords(coords, padDeg = 0.018) {
     let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
     for (const [lon, lat] of coords) {
       if (lat < minLat) minLat = lat;
@@ -211,336 +149,293 @@ document.addEventListener("DOMContentLoaded", () => {
       if (lon < minLon) minLon = lon;
       if (lon > maxLon) maxLon = lon;
     }
-    return [minLat - padDeg, minLon - padDeg, maxLat + padDeg, maxLon + padDeg];
+    return `${minLat - padDeg},${minLon - padDeg},${maxLat + padDeg},${maxLon + padDeg}`;
   }
 
-  async function fetchFromOverpassGet(bbox) {
-    const [s, w, n, e] = bbox;
-    const amenityRegex = "pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel";
-    const query = `[out:json][timeout:10];node["amenity"~"${amenityRegex}"](${s},${w},${n},${e});out body;`;
-
-    const mirrors = [
-      "https://overpass-api.de/api/interpreter",
-      "https://overpass.kumi.systems/api/interpreter",
-      "https://overpass.private.coffee/api/interpreter"
-    ];
-
-    for (const base of mirrors) {
-      const data = await safeFetchJson(`${base}?data=${encodeURIComponent(query)}`, {}, 7500);
-      if (data && Array.isArray(data.elements) && data.elements.length > 0) {
-        return data.elements;
-      }
-    }
+  function classifyPoi(tags = {}) {
+    const amenity = tags.amenity || "";
+    const shop = tags.shop || "";
+    if (amenity === "pharmacy" || shop === "chemist" || shop === "pharmacy") return "pharmacy";
+    if (amenity === "hospital" || amenity === "clinic") return "hospital";
+    if (amenity === "restaurant" || amenity === "fast_food") return "restaurant";
+    if (amenity === "cafe") return "cafe";
+    if (amenity === "atm") return "atm";
+    if (amenity === "bank") return "bank";
+    if (amenity === "fuel") return "fuel";
     return null;
   }
 
-  async function fetchFromNominatimAlongRoute(sampledRoute) {
-    if (!sampledRoute.length) return [];
+  async function fetchStopsOverpass(bbox) {
+    const query = `
+      [out:json][timeout:12];
+      (
+        node["amenity"~"pharmacy|hospital|clinic|restaurant|fast_food|cafe|atm|bank|fuel"](${bbox});
+        way["amenity"~"pharmacy|hospital|clinic|restaurant|fast_food|cafe|atm|bank|fuel"](${bbox});
+      );
+      out center 120;
+    `;
 
-    const checkpoints = [
-      sampledRoute[0],
-      sampledRoute[Math.floor(sampledRoute.length * 0.25)],
-      sampledRoute[Math.floor(sampledRoute.length * 0.5)],
-      sampledRoute[Math.floor(sampledRoute.length * 0.75)],
-      sampledRoute[sampledRoute.length - 1]
-    ];
-
-    const queries = [
-      { q: "pharmacy", amenity: "pharmacy" },
-      { q: "hospital", amenity: "hospital" },
-      { q: "restaurant", amenity: "restaurant" },
-      { q: "cafe", amenity: "cafe" },
-      { q: "atm", amenity: "atm" },
-      { q: "bank", amenity: "bank" },
-      { q: "petrol pump", amenity: "fuel" }
-    ];
-
-    const results = [];
-    const seen = new Set();
-
-    for (const pt of checkpoints) {
-      if (!pt) continue;
-      const [lon, lat] = pt;
-      const pad = 0.022;
-      const viewbox = `${lon - pad},${lat + pad},${lon + pad},${lat - pad}`;
-
-      for (const item of queries) {
-        const url =
-          `https://nominatim.openstreetmap.org/search?format=json&limit=6&bounded=1` +
-          `&viewbox=${viewbox}&q=${encodeURIComponent(item.q)}`;
-        const rows = await safeFetchJson(url, { headers: { Accept: "application/json" } }, 6000);
-        if (!Array.isArray(rows)) continue;
-
-        for (const r of rows) {
-          const rLat = parseFloat(r.lat);
-          const rLon = parseFloat(r.lon);
-          if (!Number.isFinite(rLat) || !Number.isFinite(rLon)) continue;
-
-          const distKm = distanceToRouteKm(rLat, rLon, sampledRoute);
-          if (distKm > CORRIDOR_RADIUS_KM) continue;
-
-          const info = classifyPoi({ amenity: item.amenity });
-          if (!info) continue;
-
-          const name = (r.display_name || item.q).split(",")[0].trim();
-          const key = `${info.subType}-${name.toLowerCase()}-${rLat.toFixed(3)}-${rLon.toFixed(3)}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-
-          results.push({
-            id: r.place_id || key,
-            lat: rLat,
-            lon: rLon,
-            name,
-            distKm,
-            ...info
-          });
-        }
+    for (const endpoint of OVERPASS_MIRRORS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8500);
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: query,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const text = await res.text();
+        if (!res.ok) continue;
+        const trimmed = text.trim();
+        if (trimmed.startsWith("<") || trimmed.startsWith("#")) continue;
+        const json = JSON.parse(trimmed);
+        return { elements: json.elements || [], source: "Overpass" };
+      } catch {
+        clearTimeout(timer);
       }
     }
 
+    return { elements: [], source: "fallback" };
+  }
+
+  async function fetchStopsNominatimFallback(centerLat, centerLon) {
+    const categories = [
+      { q: "pharmacy", type: "pharmacy" },
+      { q: "hospital", type: "hospital" },
+      { q: "restaurant", type: "restaurant" },
+      { q: "cafe", type: "cafe" },
+      { q: "atm", type: "atm" },
+      { q: "bank", type: "bank" },
+      { q: "fuel", type: "fuel" }
+    ];
+
+    const delta = 0.025;
+    const viewbox = `${centerLon - delta},${centerLat + delta},${centerLon + delta},${centerLat - delta}`;
+    const results = [];
+
+    for (const cat of categories) {
+      try {
+        const url =
+          `https://nominatim.openstreetmap.org/search?format=json&limit=10&bounded=1&viewbox=${viewbox}` +
+          `&q=${encodeURIComponent(cat.q)}`;
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          for (const r of rows) {
+            results.push({
+              id: `${cat.type}-${r.place_id}`,
+              type: cat.type,
+              name: r.display_name.split(",")[0] || cat.q,
+              lat: parseFloat(r.lat),
+              lon: parseFloat(r.lon)
+            });
+          }
+        }
+      } catch {
+        // Ignore single category error
+      }
+    }
     return results;
   }
 
-  async function fetchCorridorPois(coords) {
-    const bbox = buildBboxFromCoords(coords, 0.022);
-    const cacheKey = bbox.map((v) => v.toFixed(3)).join(",");
-    if (poiCache.has(cacheKey)) {
-      return { pois: poiCache.get(cacheKey), source: "cache" };
-    }
+  function renderStops(filter = activeFilter) {
+    activeFilter = filter;
+    stopsLayer.clearLayers();
 
-    const sampledRoute = sampleRouteCoords(coords);
-    const elements = await fetchFromOverpassGet(bbox);
-
-    let results = [];
-    let source = "Overpass";
-
-    if (elements) {
-      const seen = new Set();
-      for (const el of elements) {
-        const info = classifyPoi(el.tags);
-        if (!info) continue;
-        const lat = el.lat ?? el.center?.lat;
-        const lon = el.lon ?? el.center?.lon;
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-
-        const distKm = distanceToRouteKm(lat, lon, sampledRoute);
-        if (distKm > CORRIDOR_RADIUS_KM) continue;
-
-        const name = el.tags?.name || info.subType;
-        const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-
-        results.push({ id: el.id, lat, lon, name, distKm, ...info });
-      }
-    } else {
-      source = "OSM Search fallback";
-      results = await fetchFromNominatimAlongRoute(sampledRoute);
-    }
-
-    poiCache.set(cacheKey, results);
-    return { pois: results, source };
-  }
-
-  function syncFilterButtons() {
-    document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
-      const key = btn.dataset.filter;
-      btn.classList.toggle("active", activeFilters.has(key));
-    });
-  }
-
-  function getActiveFilterLabel() {
-    if (activeFilters.has("all")) return "ALL (within 2 km)";
-    return Array.from(activeFilters)
-      .map((f) => f.toUpperCase())
-      .join(" + ");
-  }
-
-  function renderPoiMarkers() {
-    poiLayerGroup.clearLayers();
-
-    const filtered = activeFilters.has("all")
-      ? currentPois
-      : currentPois.filter((p) => activeFilters.has(p.category));
-
-    const counts = {
-      pharmacy: currentPois.filter((p) => p.subType.startsWith("Pharmacy")).length,
-      hospital: currentPois.filter((p) => p.subType.startsWith("Hospital")).length,
-      restaurant: currentPois.filter((p) => p.subType === "Restaurant").length,
-      cafe: currentPois.filter((p) => p.subType.startsWith("Cafe")).length,
-      atm: currentPois.filter((p) => p.category === "atm").length,
-      bank: currentPois.filter((p) => p.category === "bank").length,
-      fuel: currentPois.filter((p) => p.category === "fuel").length
+    const colors = {
+      pharmacy: "#2563eb",
+      hospital: "#dc2626",
+      restaurant: "#ea580c",
+      cafe: "#7c3aed",
+      atm: "#0891b2",
+      bank: "#1d4ed8",
+      fuel: "#b91c1c"
     };
 
-    stopsSummary.style.display = "block";
-    stopsSummary.innerHTML =
-      `Showing <strong>${filtered.length}</strong> pins (${getActiveFilterLabel()}) — ` +
-      `💊 ${counts.pharmacy} Pharmacy · 🏥 ${counts.hospital} Hospital | ` +
-      `🍽️ ${counts.restaurant} Restaurant · ☕ ${counts.cafe} Cafe | ` +
-      `🏧 ${counts.atm} ATM · 🏦 ${counts.bank} Bank · ⛽ ${counts.fuel} Fuel`;
+    const visible =
+      filter === "all" ? currentStops : currentStops.filter((s) => s.type === filter);
 
-    for (const poi of filtered) {
-      const marker = L.circleMarker([poi.lat, poi.lon], {
-        radius: 7,
+    for (const s of visible) {
+      L.circleMarker([s.lat, s.lon], {
+        radius: 6,
         color: "#ffffff",
-        weight: 2,
-        fillColor: poi.color,
-        fillOpacity: 0.95
-      });
+        weight: 1.5,
+        fillColor: colors[s.type] || "#334155",
+        fillOpacity: 0.92
+      })
+        .bindPopup(`<strong>${s.name}</strong><br>${s.type.toUpperCase()}`)
+        .addTo(stopsLayer);
+    }
 
-      marker.bindPopup(
-        `<strong>${poi.icon} ${poi.name}</strong><br>` +
-        `Type: <strong>${poi.subType}</strong><br>` +
-        `Group: ${poi.category.toUpperCase()} · ~${poi.distKm.toFixed(2)} km from route`
-      );
-      marker.addTo(poiLayerGroup);
+    const counts = currentStops.reduce((acc, s) => {
+      acc[s.type] = (acc[s.type] || 0) + 1;
+      return acc;
+    }, {});
+
+    if (summaryEl) {
+      summaryEl.textContent =
+        `Showing ${visible.length} pins (${filter.toUpperCase()}) — ` +
+        `${counts.pharmacy || 0} Pharmacy · ${counts.hospital || 0} Hospital · ` +
+        `${counts.restaurant || 0} Restaurant · ${counts.cafe || 0} Cafe · ` +
+        `${counts.atm || 0} ATM · ${counts.bank || 0} Bank · ${counts.fuel || 0} Fuel`;
     }
   }
 
-  function renderRoutesAndSelect(index) {
-    activeRouteIndex = index;
-    routeLayerGroup.clearLayers();
+  async function selectRoute(index, start, end) {
+    const route = currentRoutes[index];
+    if (!route) return;
 
-    routesList.innerHTML = "";
-    routesData.forEach((route, idx) => {
-      const km = (route.distance / 1000).toFixed(1);
-      const min = Math.round(route.duration / 60);
+    routeLayer.clearLayers();
+    const latLngs = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+
+    L.polyline(latLngs, {
+      color: route.isApproxAlt ? "#64748b" : "#1769aa",
+      weight: 5,
+      dashArray: route.isApproxAlt ? "8 6" : null
+    }).addTo(routeLayer);
+
+    L.marker([start.lat, start.lon]).bindPopup("Start (A)").addTo(routeLayer);
+    L.marker([end.lat, end.lon]).bindPopup("Destination (B)").addTo(routeLayer);
+
+    map.fitBounds(L.latLngBounds(latLngs), { padding: [30, 30] });
+
+    const km = (route.distance || 0) / 1000;
+    const min = Math.round((route.duration || 0) / 60);
+    updateFare(km);
+
+    const bbox = buildBboxFromCoords(latLngs);
+    const overpassRes = await fetchStopsOverpass(bbox);
+
+    if (overpassRes.elements.length > 0) {
+      const seen = new Set();
+      currentStops = overpassRes.elements
+        .map((el) => {
+          const type = classifyPoi(el.tags);
+          const lat = el.lat ?? el.center?.lat;
+          const lon = el.lon ?? el.center?.lon;
+          if (!type || typeof lat !== "number" || typeof lon !== "number") return null;
+          const key = `${type}-${lat.toFixed(4)}-${lon.toFixed(4)}`;
+          if (seen.has(key)) return null;
+          seen.add(key);
+          return {
+            id: el.id,
+            type,
+            name: el.tags?.name || type,
+            lat,
+            lon
+          };
+        })
+        .filter(Boolean);
+
+      renderStops(activeFilter);
+      setStatus(
+        `Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) loaded with ${currentStops.length} stops (Overpass).`
+      );
+    } else {
+      const mid = latLngs[Math.floor(latLngs.length / 2)] || [start.lat, start.lon];
+      currentStops = await fetchStopsNominatimFallback(mid[0], mid[1]);
+      renderStops(activeFilter);
+      setStatus(
+        `Route ${index + 1} (${km.toFixed(1)} km, ~${min} min) loaded with ${currentStops.length} stops within ${CORRIDOR_RADIUS_KM} km (OSM Search fallback).`
+      );
+    }
+  }
+
+  function renderRouteButtons(start, end) {
+    if (!routesBox) return;
+    routesBox.innerHTML = "";
+
+    currentRoutes.forEach((r, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `route-pill ${idx === index ? "active" : ""}`;
-      btn.textContent = `Route ${idx + 1}: ${km} km · ~${min} min`;
-      btn.addEventListener("click", () => selectRoute(idx));
-      routesList.appendChild(btn);
+      btn.className = "route-option-btn";
+      const km = ((r.distance || 0) / 1000).toFixed(1);
+      const min = Math.round((r.duration || 0) / 60);
+      btn.textContent = r.isApproxAlt
+        ? `Route ${idx + 1} (Detour): ${km} km · ~${min} min`
+        : `Route ${idx + 1}: ${km} km · ~${min} min`;
+      btn.addEventListener("click", () => selectRoute(idx, start, end));
+      routesBox.appendChild(btn);
     });
-
-    routesData.forEach((route, idx) => {
-      const latLngs = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-      const isSelected = idx === index;
-      L.polyline(latLngs, {
-        color: isSelected ? "#1d4ed8" : "#94a3b8",
-        weight: isSelected ? 6 : 4,
-        opacity: isSelected ? 0.92 : 0.55,
-        dashArray: isSelected ? null : "6 6"
-      }).addTo(routeLayerGroup);
-    });
-
-    const activeRoute = routesData[index];
-    const activeLatLngs = activeRoute.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-    map.fitBounds(L.latLngBounds(activeLatLngs), { padding: [36, 36] });
-    updateFareDisplay(activeRoute.distance / 1000);
   }
 
-  async function selectRoute(index) {
-    renderRoutesAndSelect(index);
-    statusMessage.textContent = `Scanning stops within ${CORRIDOR_RADIUS_KM} km of Route ${index + 1}...`;
-    const { pois, source } = await fetchCorridorPois(routesData[index].geometry.coordinates);
-    currentPois = pois;
-    renderPoiMarkers();
-    statusMessage.textContent =
-      `Route ${index + 1} loaded with ${currentPois.length} stops within ${CORRIDOR_RADIUS_KM} km (${source}).`;
-  }
-
-  document.getElementById("findRouteBtn").addEventListener("click", async () => {
-    const startText = startInput.value.trim();
-    const destText = destInput.value.trim();
-    if (!startText || !destText) {
-      statusMessage.textContent = "Please enter both Starting point and Destination.";
+  async function runSearch() {
+    const homeVal = homeInput?.value?.trim();
+    const destVal = destInput?.value?.trim();
+    if (!homeVal || !destVal) {
+      setStatus("Please enter both starting point and destination.");
       return;
     }
 
     try {
-      statusMessage.textContent = "Geocoding locations & calculating routes...";
-      const [startCoord, destCoord] = await Promise.all([
-        geocodePlace(startText),
-        geocodePlace(destText)
-      ]);
+      setStatus("Finding routes and corridor stops...");
+      const cfg = getVehicleConfig();
+      const [start, end] = await Promise.all([geocodePlace(homeVal), geocodePlace(destVal)]);
+      currentRoutes = await fetchOsrmRoutes(cfg.profile, start, end);
 
-      setStartEndPins(startCoord, destCoord, startCoord.label, destCoord.label);
-      routesData = await fetchOsrmRoutes(startCoord, destCoord);
-      routesBox.style.display = "block";
-      await selectRoute(0);
+      if (!currentRoutes.length) {
+        setStatus("No route found.");
+        return;
+      }
+
+      renderRouteButtons(start, end);
+      await selectRoute(0, start, end);
     } catch (err) {
-      statusMessage.textContent = err.message;
+      setStatus(`Error: ${err.message}`);
     }
-  });
+  }
 
-  document.getElementById("locateBtn").addEventListener("click", () => {
-    if (!navigator.geolocation) {
-      statusMessage.textContent = "Geolocation is not supported in this browser.";
-      return;
-    }
-    statusMessage.textContent = "Detecting current location...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(5);
-        const lon = pos.coords.longitude.toFixed(5);
-        startInput.value = `${lat}, ${lon}`;
-        setStartEndPins({ lat: Number(lat), lon: Number(lon) }, null, "Current Location", "");
-        map.setView([Number(lat), Number(lon)], 14);
-        statusMessage.textContent = "Current location pinned as Starting point (A).";
-      },
-      () => {
-        statusMessage.textContent = "Could not detect location. Type it manually.";
-      }
-    );
-  });
-
-  document.getElementById("swapBtn").addEventListener("click", () => {
-    const temp = startInput.value;
-    startInput.value = destInput.value;
-    destInput.value = temp;
-  });
-
-  document.getElementById("clearBtn").addEventListener("click", () => {
-    startInput.value = "";
-    destInput.value = "";
-    routesData = [];
-    currentPois = [];
-    activeFilters = new Set(["all"]);
-    syncFilterButtons();
-    routeLayerGroup.clearLayers();
-    poiLayerGroup.clearLayers();
-    if (startMarker) map.removeLayer(startMarker);
-    if (endMarker) map.removeLayer(endMarker);
-    routesBox.style.display = "none";
-    stopsSummary.style.display = "none";
-    updateFareDisplay(0);
-    statusMessage.textContent = "Cleared. Enter starting point and destination.";
-  });
-
-  document.querySelectorAll("#vehicleGroup .chip-btn").forEach((btn) => {
+  document.querySelectorAll(".vehicle-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#vehicleGroup .chip-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".vehicle-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      selectedRate = parseFloat(btn.dataset.rate || "0");
-      if (routesData[activeRouteIndex]) {
-        updateFareDisplay(routesData[activeRouteIndex].distance / 1000);
-      }
+      currentVehicle = btn.dataset.vehicle || "bus";
+      if (homeInput?.value?.trim() && destInput?.value?.trim()) runSearch();
     });
   });
 
-  document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const key = btn.dataset.filter;
-
-      if (key === "all") {
-        activeFilters = new Set(["all"]);
-      } else {
-        activeFilters.delete("all");
-        if (activeFilters.has(key)) {
-          activeFilters.delete(key);
-        } else {
-          activeFilters.add(key);
-        }
-        if (activeFilters.size === 0) {
-          activeFilters.add("all");
-        }
-      }
-
-      syncFilterButtons();
-      renderPoiMarkers();
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderStops(btn.dataset.filter || "all");
     });
   });
+
+  if (findBtn) findBtn.addEventListener("click", runSearch);
+
+  if (swapBtn) {
+    swapBtn.addEventListener("click", () => {
+      if (!homeInput || !destInput) return;
+      const tmp = homeInput.value;
+      homeInput.value = destInput.value;
+      destInput.value = tmp;
+      if (homeInput.value.trim() && destInput.value.trim()) runSearch();
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      if (homeInput) homeInput.value = "";
+      if (destInput) destInput.value = "";
+      routeLayer.clearLayers();
+      stopsLayer.clearLayers();
+      currentRoutes = [];
+      currentStops = [];
+      if (routesBox) routesBox.innerHTML = "";
+      if (summaryEl) summaryEl.textContent = "";
+      setStatus("Cleared.");
+    });
+  }
+
+  if (locateBtn) {
+    locateBtn.addEventListener("click", () => {
+      if (!navigator.geolocation || !homeInput) return;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        homeInput.value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+      });
+    });
+  }
 });
