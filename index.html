@@ -1,70 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SmartRoute</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="card">
-    <h1>SmartRoute</h1>
-    <p class="subtitle">Possible routes + ATMs, banks, food & medical shops right along the corridor (1 map).</p>
-
-    <label for="home">Starting point</label>
-    <input id="home" placeholder="Auto-detecting or type (e.g., Bidhannagar Station)">
-    <button type="button" id="locateBtn" class="secondary locate-btn">📍 Detect current location</button>
-
-    <label for="destination">Destination</label>
-    <input id="destination" placeholder="Enter destination (e.g., Karigari Bhawan, Kolkata)">
-
-    <div class="section-block">
-      <p class="section-title">Vehicles & fare estimate</p>
-      <div id="vehicleGroup" class="chip-group">
-        <button type="button" class="vehicle-btn active" data-vehicle="driving" data-profile="driving">🚗 Car / Bike</button>
-        <button type="button" class="vehicle-btn" data-vehicle="cab" data-profile="driving">🚕 Cab / Auto</button>
-        <button type="button" class="vehicle-btn" data-vehicle="bus" data-profile="driving">🚌 Bus</button>
-        <button type="button" class="vehicle-btn" data-vehicle="walking" data-profile="walking">🚶 Walking</button>
+  <main class="app-shell">
+    <section class="card hero-card">
+      <div class="hero-header">
+        <div>
+          <h1>SmartRoute</h1>
+          <p class="subtitle">
+            Possible routes + ATMs, banks, food &amp; medical shops right along the corridor (1 map).
+          </p>
+        </div>
+        <span class="badge">Leaflet + OSRM + Overpass</span>
       </div>
 
-      <div class="fare-box">
-        <label for="distanceKm">Approx. distance (km)</label>
-        <div class="fare-row">
-          <input id="distanceKm" type="number" min="0" step="0.1" placeholder="Auto-filled from route">
-          <div id="fareSummary" class="fare-summary">Est. fare (Car / Bike): ₹0</div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="startingPoint">Starting point</label>
+          <input
+            id="startingPoint"
+            type="text"
+            placeholder="Auto-detecting or type (e.g., Bidhannagar Station)"
+          />
+          <button type="button" id="locateBtn" class="secondary-btn">📍 Detect current location</button>
+        </div>
+
+        <div class="field">
+          <label for="destination">Destination</label>
+          <input
+            id="destination"
+            type="text"
+            placeholder="Enter destination (e.g., Karigari Bhawan, Kolkata)"
+          />
         </div>
       </div>
-    </div>
 
-    <div class="btn-group">
-      <button type="button" id="findBtn">Find routes & corridor stops</button>
-      <button type="button" id="swapBtn" class="secondary">Swap ⇅</button>
-      <button type="button" id="clearBtn" class="secondary">Clear</button>
-    </div>
-
-    <div class="section-block">
-      <p class="section-title">Filter markers ON the selected route</p>
-      <div class="chip-group">
-        <button type="button" class="filter-btn active" data-filter="all">All</button>
-        <button type="button" class="filter-btn" data-filter="atm">🏧 ATM</button>
-        <button type="button" class="filter-btn" data-filter="bank">🏦 Bank</button>
-        <button type="button" class="filter-btn" data-filter="food">🍽️ Food</button>
-        <button type="button" class="filter-btn" data-filter="pharmacy">💊 Medical</button>
-        <button type="button" class="filter-btn" data-filter="fuel">⛽ Fuel</button>
+      <div class="section-block">
+        <span class="section-title">Vehicles &amp; fare estimate</span>
+        <div class="chip-group" id="vehicleGroup">
+          <button type="button" class="chip-btn active" data-vehicle="car" data-rate="8">🚗 Car / Bike</button>
+          <button type="button" class="chip-btn" data-vehicle="cab" data-rate="14">🚕 Cab / Auto</button>
+          <button type="button" class="chip-btn" data-vehicle="bus" data-rate="2.5">🚌 Bus</button>
+          <button type="button" class="chip-btn" data-vehicle="walk" data-rate="0">🚶 Walking</button>
+        </div>
       </div>
-    </div>
 
-    <p id="message">Ready. Enter starting point and destination.</p>
+      <div class="fare-grid">
+        <div class="fare-box">
+          <span class="fare-label">Approx. distance (km)</span>
+          <strong id="distanceValue">Auto-filled from route</strong>
+        </div>
+        <div class="fare-box">
+          <span class="fare-label">Est. fare</span>
+          <strong id="fareValue">₹0</strong>
+        </div>
+      </div>
 
-    <div id="routesBox" class="routes-box" style="display: none;">
-      <p class="section-title">Possible routes (click to switch & scan its stops)</p>
-      <div id="routesList" class="routes-list"></div>
-    </div>
+      <div class="action-row">
+        <button type="button" id="findRouteBtn" class="primary-btn">Find routes &amp; corridor stops</button>
+        <button type="button" id="swapBtn" class="ghost-btn">Swap ⇅</button>
+        <button type="button" id="clearBtn" class="ghost-btn">Clear</button>
+      </div>
+    </section>
 
-    <div id="stopsSummary" class="stops-summary" style="display: none;"></div>
+    <section class="card map-card">
+      <div class="section-block">
+        <span class="section-title">Filter markers on the selected route</span>
+        <div class="chip-group" id="filterGroup">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="atm">🏧 ATM</button>
+          <button type="button" class="filter-btn" data-filter="bank">🏦 Bank</button>
+          <button type="button" class="filter-btn" data-filter="food">🍽️ Food</button>
+          <button type="button" class="filter-btn" data-filter="medical">🏥 Medical</button>
+          <button type="button" class="filter-btn" data-filter="fuel">⛽ Fuel</button>
+        </div>
+      </div>
 
-    <div id="map" class="map-box"></div>
+      <div class="legend-strip" aria-label="Map legend">
+        <span><i class="dot dot-start"></i> Start (A)</span>
+        <span><i class="dot dot-end"></i> Destination (B)</span>
+        <span><i class="dot dot-pharmacy"></i> 💊 Pharmacy</span>
+        <span><i class="dot dot-hospital"></i> 🏥 Hospital</span>
+        <span><i class="dot dot-restaurant"></i> 🍽️ Restaurant</span>
+        <span><i class="dot dot-cafe"></i> ☕ Cafe</span>
+      </div>
+
+      <p id="statusMessage" class="status-text">Ready. Enter starting point and destination.</p>
+
+      <div id="routesBox" class="routes-box" style="display: none;">
+        <span class="section-title">Possible routes (click to switch &amp; scan its stops)</span>
+        <div id="routesList" class="routes-list"></div>
+      </div>
+
+      <div id="stopsSummary" class="stops-summary" style="display: none;"></div>
+
+      <div id="map" class="map-box"></div>
+    </section>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
