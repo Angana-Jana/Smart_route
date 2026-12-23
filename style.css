@@ -122,33 +122,47 @@ input[type="text"]:focus {
   gap: 8px;
 }
 
+/* Default inactive button look (greyish) */
 .chip-btn,
 .filter-btn,
 .ghost-btn,
-.secondary-btn,
-.primary-btn {
+.secondary-btn {
   border-radius: 10px;
   padding: 9px 13px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text);
+  background: #f1f5f9;
+  color: #1e293b;
   transition: 0.15s ease;
 }
 
+.chip-btn:hover,
+.filter-btn:hover,
+.ghost-btn:hover,
+.secondary-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Only the selected button turns blue */
 .chip-btn.active,
 .filter-btn.active {
   background: var(--primary);
-  color: #fff;
+  color: #ffffff;
   border-color: var(--primary);
 }
 
 .primary-btn {
+  border-radius: 10px;
+  padding: 9px 15px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--primary);
   background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
+  color: #ffffff;
+  transition: 0.15s ease;
 }
 
 .primary-btn:hover {
