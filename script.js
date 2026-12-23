@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const CORRIDOR_RADIUS_KM = 2.0;
+
   const map = L.map("map", {
     center: [22.5726, 88.3639],
     zoom: 12,
@@ -38,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let routesData = [];
   let activeRouteIndex = 0;
   let currentPois = [];
-  let activeFilter = "all";
+  let activeFilters = new Set(["all"]);
   let selectedRate = 8;
 
   const startInput = document.getElementById("startingPoint");
@@ -49,6 +51,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const routesBox = document.getElementById("routesBox");
   const routesList = document.getElementById("routesList");
   const stopsSummary = document.getElementById("stopsSummary");
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function sampleRouteCoords(coords, maxSamples = 180) {
+    if (!Array.isArray(coords) || coords.length <= maxSamples) return coords || [];
+    const step = Math.ceil(coords.length / maxSamples);
+    const sampled = [];
+    for (let i = 0; i < coords.length; i += step) {
+      sampled.push(coords[i]);
+    }
+    const last = coords[coords.length - 1];
+    if (sampled[sampled.length - 1] !== last) sampled.push(last);
+    return sampled;
+  }
+
+  function distanceToRouteKm(lat, lon, sampledCoords) {
+    let minDist = Infinity;
+    for (const [rLon, rLat] of sampledCoords) {
+      const d = haversineKm(lat, lon, rLat, rLon);
+      if (d < minDist) minDist = d;
+    }
+    return minDist;
+  }
 
   function createPinIcon(type, label) {
     return L.divIcon({
@@ -156,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
-  function buildBboxFromCoords(coords, padDeg = 0.015) {
+  function buildBboxFromCoords(coords, padDeg = 0.025) {
     let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
     for (const [lon, lat] of coords) {
       if (lat < minLat) minLat = lat;
@@ -183,11 +217,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!res.ok) throw new Error(`Overpass error (${res.status})`);
     const data = await res.json();
 
+    const sampledRoute = sampleRouteCoords(coords);
     const seen = new Set();
     const results = [];
+
     for (const el of data.elements || []) {
       const info = classifyPoi(el.tags);
       if (!info) continue;
+
+      const distKm = distanceToRouteKm(el.lat, el.lon, sampledRoute);
+      if (distKm > CORRIDOR_RADIUS_KM) continue;
+
       const name = el.tags?.name || info.subType;
       const key = `${info.subType}-${name.toLowerCase()}-${el.lat.toFixed(3)}-${el.lon.toFixed(3)}`;
       if (seen.has(key)) continue;
@@ -198,19 +238,33 @@ document.addEventListener("DOMContentLoaded", () => {
         lat: el.lat,
         lon: el.lon,
         name,
+        distKm,
         ...info
       });
     }
     return results;
   }
 
+  function syncFilterButtons() {
+    document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
+      const key = btn.dataset.filter;
+      btn.classList.toggle("active", activeFilters.has(key));
+    });
+  }
+
+  function getActiveFilterLabel() {
+    if (activeFilters.has("all")) return "ALL (within 2 km)";
+    return Array.from(activeFilters)
+      .map((f) => f.toUpperCase())
+      .join(" + ");
+  }
+
   function renderPoiMarkers() {
     poiLayerGroup.clearLayers();
 
-    const filtered =
-      activeFilter === "all"
-        ? currentPois
-        : currentPois.filter((p) => p.category === activeFilter);
+    const filtered = activeFilters.has("all")
+      ? currentPois
+      : currentPois.filter((p) => activeFilters.has(p.category));
 
     const counts = {
       pharmacy: currentPois.filter((p) => p.subType.startsWith("Pharmacy")).length,
@@ -224,7 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     stopsSummary.style.display = "block";
     stopsSummary.innerHTML =
-      `Showing <strong>${filtered.length}</strong> pins (${activeFilter.toUpperCase()}) — ` +
+      `Showing <strong>${filtered.length}</strong> pins (${getActiveFilterLabel()}) — ` +
       `💊 ${counts.pharmacy} Pharmacy · 🏥 ${counts.hospital} Hospital | ` +
       `🍽️ ${counts.restaurant} Restaurant · ☕ ${counts.cafe} Cafe | ` +
       `🏧 ${counts.atm} ATM · 🏦 ${counts.bank} Bank · ⛽ ${counts.fuel} Fuel`;
@@ -241,7 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
       marker.bindPopup(
         `<strong>${poi.icon} ${poi.name}</strong><br>` +
         `Type: <strong>${poi.subType}</strong><br>` +
-        `Group: ${poi.category.toUpperCase()}`
+        `Group: ${poi.category.toUpperCase()} · ~${poi.distKm.toFixed(2)} km from route`
       );
       marker.addTo(poiLayerGroup);
     }
@@ -282,11 +336,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function selectRoute(index) {
     renderRoutesAndSelect(index);
-    statusMessage.textContent = `Scanning corridor stops for Route ${index + 1}...`;
+    statusMessage.textContent = `Scanning stops within ${CORRIDOR_RADIUS_KM} km of Route ${index + 1}...`;
     try {
       currentPois = await fetchCorridorPois(routesData[index].geometry.coordinates);
       renderPoiMarkers();
-      statusMessage.textContent = `Route ${index + 1} loaded with ${currentPois.length} nearby stops.`;
+      statusMessage.textContent =
+        `Route ${index + 1} loaded with ${currentPois.length} stops within ${CORRIDOR_RADIUS_KM} km.`;
     } catch (err) {
       statusMessage.textContent = `Route drawn, but stops failed to load: ${err.message}`;
     }
@@ -348,6 +403,8 @@ document.addEventListener("DOMContentLoaded", () => {
     destInput.value = "";
     routesData = [];
     currentPois = [];
+    activeFilters = new Set(["all"]);
+    syncFilterButtons();
     routeLayerGroup.clearLayers();
     poiLayerGroup.clearLayers();
     if (startMarker) map.removeLayer(startMarker);
@@ -371,9 +428,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("#filterGroup .filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeFilter = btn.dataset.filter;
+      const key = btn.dataset.filter;
+
+      if (key === "all") {
+        activeFilters = new Set(["all"]);
+      } else {
+        activeFilters.delete("all");
+        if (activeFilters.has(key)) {
+          activeFilters.delete(key);
+        } else {
+          activeFilters.add(key);
+        }
+        if (activeFilters.size === 0) {
+          activeFilters.add("all");
+        }
+      }
+
+      syncFilterButtons();
       renderPoiMarkers();
     });
   });
