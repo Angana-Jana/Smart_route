@@ -5,30 +5,15 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
-  // CartoDB Voyager avoids "Map data not yet available" gaps at higher zoom levels
-  const primaryTiles = L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    {
-      subdomains: "abcd",
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
-    }
-  );
-
-  const fallbackTiles = L.tileLayer(
+  // Use OpenStreetMap directly so CartoDB "API KEY REQUIRED" tiles do not appear
+  const osmTiles = L.tileLayer(
     "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
     }
   );
-
-  primaryTiles.on("tileerror", () => {
-    if (!map.hasLayer(fallbackTiles)) {
-      fallbackTiles.addTo(map);
-    }
-  });
-  primaryTiles.addTo(map);
+  osmTiles.addTo(map);
 
   const routeLayerGroup = L.layerGroup().addTo(map);
   const poiLayerGroup = L.layerGroup().addTo(map);
