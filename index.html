@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SmartRoute</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <main class="app-shell">
@@ -14,7 +14,7 @@
         <div>
           <h1>SmartRoute</h1>
           <p class="subtitle">
-            Possible routes + ATMs, banks, food &amp; medical shops right along the corridor (1 map).
+            Possible routes + ATMs, banks, food &amp; medical shops within 2 km of the route (1 map).
           </p>
         </div>
         <span class="badge">Leaflet + OSRM + Overpass</span>
@@ -71,7 +71,7 @@
 
     <section class="card map-card">
       <div class="section-block">
-        <span class="section-title">Filter markers on the selected route</span>
+        <span class="section-title">Filter markers within 2 km of selected route (multi-select)</span>
         <div class="chip-group" id="filterGroup">
           <button type="button" class="filter-btn active" data-filter="all">All</button>
           <button type="button" class="filter-btn" data-filter="atm">🏧 ATM</button>
@@ -105,6 +105,6 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
