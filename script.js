@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const routeLayerGroup = L.layerGroup().addTo(map);
   const poiLayerGroup = L.layerGroup().addTo(map);
-  const overpassCache = new Map();
+  const poiCache = new Map();
 
   let startMarker = null;
   let endMarker = null;
@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function sampleRouteCoords(coords, maxSamples = 200) {
+  function sampleRouteCoords(coords, maxSamples = 160) {
     if (!Array.isArray(coords) || coords.length <= maxSamples) return coords || [];
     const step = Math.ceil(coords.length / maxSamples);
     const sampled = [];
@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
-  function buildBboxFromCoords(coords, padDeg = 0.025) {
+  function buildBboxFromCoords(coords, padDeg = 0.022) {
     let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
     for (const [lon, lat] of coords) {
       if (lat < minLat) minLat = lat;
@@ -202,108 +202,148 @@ document.addEventListener("DOMContentLoaded", () => {
     return [minLat - padDeg, minLon - padDeg, maxLat + padDeg, maxLon + padDeg];
   }
 
-  async function fetchFromOverpass(query, timeoutMs = 10000) {
+  async function fetchFromOverpassSafe(query, timeoutMs = 8500) {
     const endpoints = [
       "https://overpass.kumi.systems/api/interpreter",
-      "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-      "https://overpass-api.de/api/interpreter"
+      "https://overpass-api.de/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
     ];
-
-    let lastError = null;
 
     for (const endpoint of endpoints) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-
       try {
         const res = await fetch(endpoint, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-          },
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
           body: "data=" + encodeURIComponent(query),
           signal: controller.signal
         });
         clearTimeout(timer);
+        if (!res.ok) continue;
 
-        if (!res.ok) {
-          lastError = new Error(`Overpass error (${res.status})`);
-          continue;
-        }
+        const rawText = await res.text();
+        const trimmed = rawText.trim();
+        if (!trimmed || trimmed.startsWith("<")) continue; // Reject XML/HTML error pages
 
-        const data = await res.json();
+        const data = JSON.parse(trimmed);
         if (Array.isArray(data?.elements)) {
           return data.elements;
         }
-      } catch (err) {
+      } catch {
         clearTimeout(timer);
-        lastError = err?.name === "AbortError"
-          ? new Error("Overpass timeout")
-          : err;
       }
     }
+    return null;
+  }
 
-    throw lastError || new Error("All Overpass mirrors failed.");
+  async function fetchNominatimFallbackPois(coords, sampledRoute) {
+    const [s, w, n, e] = buildBboxFromCoords(coords, 0.015);
+    const categories = [
+      { q: "pharmacy", amenity: "pharmacy" },
+      { q: "hospital", amenity: "hospital" },
+      { q: "restaurant", amenity: "restaurant" },
+      { q: "cafe", amenity: "cafe" },
+      { q: "atm", amenity: "atm" },
+      { q: "bank", amenity: "bank" },
+      { q: "petrol pump", amenity: "fuel" }
+    ];
+
+    const results = [];
+    const seen = new Set();
+
+    for (const item of categories) {
+      try {
+        const url =
+          `https://nominatim.openstreetmap.org/search?format=json&limit=15&bounded=1` +
+          `&viewbox=${w},${n},${e},${s}&q=${encodeURIComponent(item.q)}`;
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!res.ok) continue;
+        const rows = await res.json();
+
+        for (const r of rows || []) {
+          const lat = parseFloat(r.lat);
+          const lon = parseFloat(r.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+          const distKm = distanceToRouteKm(lat, lon, sampledRoute);
+          if (distKm > CORRIDOR_RADIUS_KM) continue;
+
+          const info = classifyPoi({ amenity: item.amenity });
+          if (!info) continue;
+
+          const name = (r.display_name || item.q).split(",")[0].trim();
+          const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+
+          results.push({
+            id: r.place_id || key,
+            lat,
+            lon,
+            name,
+            distKm,
+            ...info
+          });
+        }
+      } catch {
+        // Ignore single category error in fallback
+      }
+    }
+    return results;
   }
 
   async function fetchCorridorPois(coords) {
     const [s, w, n, e] = buildBboxFromCoords(coords, 0.022);
     const cacheKey = `${s.toFixed(3)},${w.toFixed(3)},${n.toFixed(3)},${e.toFixed(3)}`;
-
-    if (overpassCache.has(cacheKey)) {
-      return overpassCache.get(cacheKey);
-    }
-
-    const amenityRegex = "pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel";
-    const nwrQuery = `
-      [out:json][timeout:15];
-      nwr["amenity"~"${amenityRegex}"](${s},${w},${n},${e});
-      out center;
-    `;
-    const nodeOnlyQuery = `
-      [out:json][timeout:12];
-      node["amenity"~"${amenityRegex}"](${s},${w},${n},${e});
-      out body;
-    `;
-
-    let elements = null;
-    try {
-      elements = await fetchFromOverpass(nwrQuery, 9000);
-    } catch {
-      elements = await fetchFromOverpass(nodeOnlyQuery, 9000);
+    if (poiCache.has(cacheKey)) {
+      return poiCache.get(cacheKey);
     }
 
     const sampledRoute = sampleRouteCoords(coords);
-    const seen = new Set();
-    const results = [];
+    const amenityRegex = "pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel";
+    const nwrQuery = `[out:json][timeout:12];nwr["amenity"~"${amenityRegex}"](${s},${w},${n},${e});out center;`;
+    const nodeQuery = `[out:json][timeout:10];node["amenity"~"${amenityRegex}"](${s},${w},${n},${e});out body;`;
 
-    for (const el of elements) {
-      const info = classifyPoi(el.tags);
-      if (!info) continue;
-
-      const lat = el.lat ?? el.center?.lat;
-      const lon = el.lon ?? el.center?.lon;
-      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-
-      const distKm = distanceToRouteKm(lat, lon, sampledRoute);
-      if (distKm > CORRIDOR_RADIUS_KM) continue;
-
-      const name = el.tags?.name || info.subType;
-      const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-
-      results.push({
-        id: el.id,
-        lat,
-        lon,
-        name,
-        distKm,
-        ...info
-      });
+    let elements = await fetchFromOverpassSafe(nwrQuery, 8000);
+    if (!elements) {
+      elements = await fetchFromOverpassSafe(nodeQuery, 8000);
     }
 
-    overpassCache.set(cacheKey, results);
+    let results = [];
+    if (elements) {
+      const seen = new Set();
+      for (const el of elements) {
+        const info = classifyPoi(el.tags);
+        if (!info) continue;
+
+        const lat = el.lat ?? el.center?.lat;
+        const lon = el.lon ?? el.center?.lon;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+        const distKm = distanceToRouteKm(lat, lon, sampledRoute);
+        if (distKm > CORRIDOR_RADIUS_KM) continue;
+
+        const name = el.tags?.name || info.subType;
+        const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        results.push({
+          id: el.id,
+          lat,
+          lon,
+          name,
+          distKm,
+          ...info
+        });
+      }
+    } else {
+      // All Overpass mirrors returned XML/502/timeout -> use Nominatim corridor fallback
+      results = await fetchNominatimFallbackPois(coords, sampledRoute);
+    }
+
+    poiCache.set(cacheKey, results);
     return results;
   }
 
