@@ -7,13 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
-  // Primary: OpenStreetMap (no API key required)
   const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   });
 
-  // Fallback: OpenTopoMap (only if OSM fails repeatedly)
   const topoFallback = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17,
     attribution: "&copy; OpenTopoMap contributors"
@@ -43,12 +41,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPois = [];
   let activeFilters = new Set(["all"]);
 
-  // [baseFare (₹), ratePerKm (₹), avgSpeedKmH]
+  // Realistic Kolkata estimates: { baseFare, ratePerKm, maxFare, speedKmh }
   const vehicleConfig = {
-    car: { baseFare: 25, ratePerKm: 8, speedKmh: 32 },
-    cab: { baseFare: 35, ratePerKm: 14, speedKmh: 28 },
-    bus: { baseFare: 10, ratePerKm: 1.1, speedKmh: 18 },
-    walk: { baseFare: 0, ratePerKm: 0, speedKmh: 5 }
+    car: { baseFare: 30, ratePerKm: 8.5, maxFare: Infinity, speedKmh: 28 },
+    cab: { baseFare: 40, ratePerKm: 13.5, maxFare: Infinity, speedKmh: 24 },
+    bus: { baseFare: 10, ratePerKm: 0.9, maxFare: 30, speedKmh: 16 },
+    walk: { baseFare: 0, ratePerKm: 0, maxFare: 0, speedKmh: 4.8 }
   };
   let selectedVehicle = "car";
 
@@ -96,21 +94,27 @@ document.addEventListener("DOMContentLoaded", () => {
   function calculateRealisticMetrics(distanceMeters) {
     const distKm = distanceMeters / 1000;
     const cfg = vehicleConfig[selectedVehicle] || vehicleConfig.car;
+
+    const rawFare =
+      selectedVehicle === "walk" ? 0 : cfg.baseFare + distKm * cfg.ratePerKm;
     const estFare =
       selectedVehicle === "walk"
         ? 0
-        : Math.round(cfg.baseFare + distKm * cfg.ratePerKm);
+        : Math.round(Math.min(rawFare, cfg.maxFare));
+
+    // Monotonic distance-based ETA so shorter routes never take longer than longer routes
     const estMinutes = Math.max(1, Math.round((distKm / cfg.speedKmh) * 60));
     return { distKm, estFare, estMinutes };
   }
 
   function createPinIcon(type, label) {
+    const bg = type === "start" ? "#16a34a" : "#dc2626";
     return L.divIcon({
-      className: "",
-      html: `<div class="pin-marker pin-${type}"><span>${label}</span></div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 30],
-      popupAnchor: [0, -28]
+      className: "smartroute-pin-wrap",
+      html: `<div class="pin-marker pin-${type}" style="background:${bg};"><span>${label}</span></div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -30]
     });
   }
 
@@ -120,7 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (startCoord) {
       startMarker = L.marker([startCoord.lat, startCoord.lon], {
-        icon: createPinIcon("start", "A")
+        icon: createPinIcon("start", "A"),
+        zIndexOffset: 900
       })
         .addTo(map)
         .bindPopup(`<strong>🟢 Starting Point (A)</strong><br>${startLabel}`);
@@ -128,7 +133,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (destCoord) {
       endMarker = L.marker([destCoord.lat, destCoord.lon], {
-        icon: createPinIcon("end", "B")
+        icon: createPinIcon("end", "B"),
+        zIndexOffset: 950
       })
         .addTo(map)
         .bindPopup(`<strong>🔴 Destination (B)</strong><br>${destLabel}`);
@@ -381,16 +387,18 @@ document.addEventListener("DOMContentLoaded", () => {
       fuel: currentPois.filter((p) => p.category === "fuel").length
     };
 
-    stopsSummary.style.display = "block";
+    stopsSummary.style.display = "flex";
     stopsSummary.innerHTML =
-      `Showing <strong>${filtered.length}</strong> pins (${getActiveFilterLabel()}) — ` +
-      `<span>💊 ${counts.pharmacy} Pharmacy</span> · ` +
-      `<span>🏥 ${counts.hospital} Hospital</span> · ` +
-      `<span>🍽️ ${counts.restaurant} Restaurant</span> · ` +
-      `<span>☕ ${counts.cafe} Cafe</span> · ` +
-      `<span>🏧 ${counts.atm} ATM</span> · ` +
-      `<span>🏦 ${counts.bank} Bank</span> · ` +
-      `<span>⛽ ${counts.fuel} Fuel</span>`;
+      `<span class="summary-lead">Showing <strong>${filtered.length}</strong> pins (${getActiveFilterLabel()})</span>` +
+      `<span class="summary-chips">` +
+      `<span class="summary-item">💊 ${counts.pharmacy} Pharmacy</span>` +
+      `<span class="summary-item">🏥 ${counts.hospital} Hospital</span>` +
+      `<span class="summary-item">🍽️ ${counts.restaurant} Restaurant</span>` +
+      `<span class="summary-item">☕ ${counts.cafe} Cafe</span>` +
+      `<span class="summary-item">🏧 ${counts.atm} ATM</span>` +
+      `<span class="summary-item">🏦 ${counts.bank} Bank</span>` +
+      `<span class="summary-item">⛽ ${counts.fuel} Fuel</span>` +
+      `</span>`;
 
     for (const poi of filtered) {
       const marker = L.circleMarker([poi.lat, poi.lon], {
@@ -439,10 +447,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeRoute = routesData[index];
     const metrics = calculateRealisticMetrics(activeRoute.distance);
     distanceValue.textContent = `${metrics.distKm.toFixed(1)} km`;
-    fareValue.textContent = `₹${metrics.estFare}`;
+    fareValue.textContent =
+      selectedVehicle === "bus"
+        ? `~₹${metrics.estFare} (approx)`
+        : `₹${metrics.estFare}`;
 
     const activeLatLngs = activeRoute.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
     map.fitBounds(L.latLngBounds(activeLatLngs), { padding: [36, 36] });
+
+    if (startMarker) startMarker.bringToFront();
+    if (endMarker) endMarker.bringToFront();
   }
 
   async function selectRoute(index) {
