@@ -122,7 +122,6 @@ input[type="text"]:focus {
   gap: 8px;
 }
 
-/* Default inactive button look (greyish) */
 .chip-btn,
 .filter-btn,
 .ghost-btn,
@@ -145,7 +144,6 @@ input[type="text"]:focus {
   background: #e2e8f0;
 }
 
-/* Only the selected button turns blue */
 .chip-btn.active,
 .filter-btn.active {
   background: var(--primary);
@@ -258,9 +256,9 @@ input[type="text"]:focus {
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--border);
+  background: #e2e8f0;
 }
 
-/* Custom Start / End pins */
 .pin-marker {
   display: flex;
   align-items: center;
