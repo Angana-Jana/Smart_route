@@ -41,11 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPois = [];
   let activeFilters = new Set(["all"]);
 
-  // Realistic Kolkata estimates: { baseFare, ratePerKm, maxFare, speedKmh }
   const vehicleConfig = {
-    car: { baseFare: 30, ratePerKm: 8.5, maxFare: Infinity, speedKmh: 28 },
-    cab: { baseFare: 40, ratePerKm: 13.5, maxFare: Infinity, speedKmh: 24 },
-    bus: { baseFare: 10, ratePerKm: 0.9, maxFare: 30, speedKmh: 16 },
+    car: { baseFare: 30, ratePerKm: 8.5, maxFare: Infinity, speedKmh: 30 },
+    cab: { baseFare: 40, ratePerKm: 13.5, maxFare: Infinity, speedKmh: 26 },
+    bus: { baseFare: 10, ratePerKm: 0.9, maxFare: 30, speedKmh: 18 },
     walk: { baseFare: 0, ratePerKm: 0, maxFare: 0, speedKmh: 4.8 }
   };
   let selectedVehicle = "car";
@@ -53,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const startInput = document.getElementById("startingPoint");
   const destInput = document.getElementById("destination");
   const distanceValue = document.getElementById("distanceValue");
+  const timeValue = document.getElementById("timeValue");
   const fareValue = document.getElementById("fareValue");
   const statusMessage = document.getElementById("statusMessage");
   const routesBox = document.getElementById("routesBox");
@@ -91,30 +91,29 @@ document.addEventListener("DOMContentLoaded", () => {
     return minDist;
   }
 
-  function calculateRealisticMetrics(distanceMeters) {
+  function calculateMetrics(distanceMeters) {
     const distKm = distanceMeters / 1000;
     const cfg = vehicleConfig[selectedVehicle] || vehicleConfig.car;
-
-    const rawFare =
-      selectedVehicle === "walk" ? 0 : cfg.baseFare + distKm * cfg.ratePerKm;
-    const estFare =
-      selectedVehicle === "walk"
-        ? 0
-        : Math.round(Math.min(rawFare, cfg.maxFare));
-
-    // Monotonic distance-based ETA so shorter routes never take longer than longer routes
+    const rawFare = selectedVehicle === "walk" ? 0 : cfg.baseFare + distKm * cfg.ratePerKm;
+    const estFare = selectedVehicle === "walk" ? 0 : Math.round(Math.min(rawFare, cfg.maxFare));
     const estMinutes = Math.max(1, Math.round((distKm / cfg.speedKmh) * 60));
     return { distKm, estFare, estMinutes };
   }
 
+  function formatMinutes(mins) {
+    if (mins < 60) return `~${mins} min`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m ? `~${h} hr ${m} min` : `~${h} hr`;
+  }
+
   function createPinIcon(type, label) {
-    const bg = type === "start" ? "#16a34a" : "#dc2626";
     return L.divIcon({
-      className: "smartroute-pin-wrap",
-      html: `<div class="pin-marker pin-${type}" style="background:${bg};"><span>${label}</span></div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
-      popupAnchor: [0, -30]
+      className: "pin-wrap",
+      html: `<div class="pin-badge pin-${type}"><span>${label}</span></div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 30],
+      popupAnchor: [0, -28]
     });
   }
 
@@ -128,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
         zIndexOffset: 900
       })
         .addTo(map)
-        .bindPopup(`<strong>🟢 Starting Point (A)</strong><br>${startLabel}`);
+        .bindPopup(`<strong>Starting Point (A)</strong><br>${startLabel}`);
     }
 
     if (destCoord) {
@@ -137,13 +136,14 @@ document.addEventListener("DOMContentLoaded", () => {
         zIndexOffset: 950
       })
         .addTo(map)
-        .bindPopup(`<strong>🔴 Destination (B)</strong><br>${destLabel}`);
+        .bindPopup(`<strong>Destination (B)</strong><br>${destLabel}`);
     }
   }
 
-  function resetFareDisplay() {
+  function resetStats() {
     distanceValue.textContent = "Auto-filled from route";
-    fareValue.textContent = "₹0";
+    timeValue.textContent = "--";
+    fareValue.textContent = "\u20B90";
   }
 
   async function safeFetchJson(url, options = {}, timeoutMs = 8000) {
@@ -201,25 +201,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function classifyPoi(tags = {}) {
     if (tags.amenity === "pharmacy") {
-      return { category: "medical", icon: "💊", subType: "Pharmacy (Medicine Shop)", color: "#0ea5e9" };
+      return { category: "medical", icon: "\uD83D\uDC8A", subType: "Pharmacy", color: "#0ea5e9" };
     }
     if (tags.amenity === "hospital" || tags.amenity === "clinic" || tags.amenity === "doctors") {
-      return { category: "medical", icon: "🏥", subType: "Hospital / Clinic", color: "#e11d48" };
+      return { category: "medical", icon: "\uD83C\uDFE5", subType: "Hospital", color: "#e11d48" };
     }
     if (tags.amenity === "cafe") {
-      return { category: "food", icon: "☕", subType: "Cafe / Coffee Shop", color: "#8b5cf6" };
+      return { category: "food", icon: "\u2615", subType: "Cafe", color: "#8b5cf6" };
     }
     if (tags.amenity === "restaurant" || tags.amenity === "fast_food") {
-      return { category: "food", icon: "🍽️", subType: "Restaurant", color: "#f97316" };
+      return { category: "food", icon: "\uD83C\uDF7D\uFE0F", subType: "Restaurant", color: "#f97316" };
     }
     if (tags.amenity === "atm") {
-      return { category: "atm", icon: "🏧", subType: "ATM", color: "#0f766e" };
+      return { category: "atm", icon: "\uD83C\uDFE7", subType: "ATM", color: "#0f766e" };
     }
     if (tags.amenity === "bank") {
-      return { category: "bank", icon: "🏦", subType: "Bank", color: "#1d4ed8" };
+      return { category: "bank", icon: "\uD83C\uDFE6", subType: "Bank", color: "#1d4ed8" };
     }
     if (tags.amenity === "fuel") {
-      return { category: "fuel", icon: "⛽", subType: "Fuel / Petrol Pump", color: "#ca8a04" };
+      return { category: "fuel", icon: "\u26FD", subType: "Fuel", color: "#ca8a04" };
+    }
+    if (tags.highway === "bus_stop" || tags.public_transport === "stop_position" || tags.railway === "station") {
+      return { category: "halt", icon: "\uD83D\uDE8F", subType: "Halting", color: "#4f46e5" };
     }
     return null;
   }
@@ -237,8 +240,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchFromOverpassGet(bbox) {
     const [s, w, n, e] = bbox;
-    const amenityRegex = "pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel";
-    const query = `[out:json][timeout:10];node["amenity"~"${amenityRegex}"](${s},${w},${n},${e});out body;`;
+    const query =
+      `[out:json][timeout:10];(` +
+      `node["amenity"~"pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel"](${s},${w},${n},${e});` +
+      `node["highway"="bus_stop"](${s},${w},${n},${e});` +
+      `);out body;`;
 
     const mirrors = [
       "https://overpass-api.de/api/interpreter",
@@ -257,23 +263,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchFromNominatimAlongRoute(sampledRoute) {
     if (!sampledRoute.length) return [];
-
     const checkpoints = [
       sampledRoute[0],
-      sampledRoute[Math.floor(sampledRoute.length * 0.25)],
-      sampledRoute[Math.floor(sampledRoute.length * 0.5)],
-      sampledRoute[Math.floor(sampledRoute.length * 0.75)],
+      sampledRoute[Math.floor(sampledRoute.length * 0.35)],
+      sampledRoute[Math.floor(sampledRoute.length * 0.7)],
       sampledRoute[sampledRoute.length - 1]
     ];
-
     const queries = [
-      { q: "pharmacy", amenity: "pharmacy" },
-      { q: "hospital", amenity: "hospital" },
-      { q: "restaurant", amenity: "restaurant" },
-      { q: "cafe", amenity: "cafe" },
-      { q: "atm", amenity: "atm" },
-      { q: "bank", amenity: "bank" },
-      { q: "petrol pump", amenity: "fuel" }
+      { q: "pharmacy", tags: { amenity: "pharmacy" } },
+      { q: "hospital", tags: { amenity: "hospital" } },
+      { q: "restaurant", tags: { amenity: "restaurant" } },
+      { q: "cafe", tags: { amenity: "cafe" } },
+      { q: "atm", tags: { amenity: "atm" } },
+      { q: "bank", tags: { amenity: "bank" } },
+      { q: "petrol pump", tags: { amenity: "fuel" } },
+      { q: "bus stop", tags: { highway: "bus_stop" } }
     ];
 
     const results = [];
@@ -284,30 +288,24 @@ document.addEventListener("DOMContentLoaded", () => {
       const [lon, lat] = pt;
       const pad = 0.022;
       const viewbox = `${lon - pad},${lat + pad},${lon + pad},${lat - pad}`;
-
       for (const item of queries) {
         const url =
-          `https://nominatim.openstreetmap.org/search?format=json&limit=6&bounded=1` +
+          `https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1` +
           `&viewbox=${viewbox}&q=${encodeURIComponent(item.q)}`;
         const rows = await safeFetchJson(url, { headers: { Accept: "application/json" } }, 6000);
         if (!Array.isArray(rows)) continue;
-
         for (const r of rows) {
           const rLat = parseFloat(r.lat);
           const rLon = parseFloat(r.lon);
           if (!Number.isFinite(rLat) || !Number.isFinite(rLon)) continue;
-
           const distKm = distanceToRouteKm(rLat, rLon, sampledRoute);
           if (distKm > CORRIDOR_RADIUS_KM) continue;
-
-          const info = classifyPoi({ amenity: item.amenity });
+          const info = classifyPoi(item.tags);
           if (!info) continue;
-
           const name = (r.display_name || item.q).split(",")[0].trim();
           const key = `${info.subType}-${name.toLowerCase()}-${rLat.toFixed(3)}-${rLon.toFixed(3)}`;
           if (seen.has(key)) continue;
           seen.add(key);
-
           results.push({ id: r.place_id || key, lat: rLat, lon: rLon, name, distKm, ...info });
         }
       }
@@ -336,15 +334,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const lat = el.lat ?? el.center?.lat;
         const lon = el.lon ?? el.center?.lon;
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-
         const distKm = distanceToRouteKm(lat, lon, sampledRoute);
         if (distKm > CORRIDOR_RADIUS_KM) continue;
-
         const name = el.tags?.name || info.subType;
         const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-
         results.push({ id: el.id, lat, lon, name, distKm, ...info });
       }
     } else {
@@ -358,16 +353,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function syncFilterButtons() {
     document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
-      const key = btn.dataset.filter;
-      btn.classList.toggle("active", activeFilters.has(key));
+      btn.classList.toggle("active", activeFilters.has(btn.dataset.filter));
     });
-  }
-
-  function getActiveFilterLabel() {
-    if (activeFilters.has("all")) return "ALL (within 2 km)";
-    return Array.from(activeFilters)
-      .map((f) => f.toUpperCase())
-      .join(" + ");
   }
 
   function renderPoiMarkers() {
@@ -378,26 +365,32 @@ document.addEventListener("DOMContentLoaded", () => {
       : currentPois.filter((p) => activeFilters.has(p.category));
 
     const counts = {
-      pharmacy: currentPois.filter((p) => p.subType.startsWith("Pharmacy")).length,
-      hospital: currentPois.filter((p) => p.subType.startsWith("Hospital")).length,
+      pharmacy: currentPois.filter((p) => p.subType === "Pharmacy").length,
+      hospital: currentPois.filter((p) => p.subType === "Hospital").length,
       restaurant: currentPois.filter((p) => p.subType === "Restaurant").length,
-      cafe: currentPois.filter((p) => p.subType.startsWith("Cafe")).length,
+      cafe: currentPois.filter((p) => p.subType === "Cafe").length,
       atm: currentPois.filter((p) => p.category === "atm").length,
       bank: currentPois.filter((p) => p.category === "bank").length,
-      fuel: currentPois.filter((p) => p.category === "fuel").length
+      fuel: currentPois.filter((p) => p.category === "fuel").length,
+      halt: currentPois.filter((p) => p.category === "halt").length
     };
 
-    stopsSummary.style.display = "flex";
+    const filterText = activeFilters.has("all")
+      ? "ALL"
+      : Array.from(activeFilters).map((f) => f.toUpperCase()).join(" + ");
+
+    stopsSummary.style.display = "block";
     stopsSummary.innerHTML =
-      `<span class="summary-lead">Showing <strong>${filtered.length}</strong> pins (${getActiveFilterLabel()})</span>` +
+      `<span class="summary-lead">Showing <strong>${filtered.length}</strong> pins (${filterText})</span>` +
       `<span class="summary-chips">` +
-      `<span class="summary-item">💊 ${counts.pharmacy} Pharmacy</span>` +
-      `<span class="summary-item">🏥 ${counts.hospital} Hospital</span>` +
-      `<span class="summary-item">🍽️ ${counts.restaurant} Restaurant</span>` +
-      `<span class="summary-item">☕ ${counts.cafe} Cafe</span>` +
-      `<span class="summary-item">🏧 ${counts.atm} ATM</span>` +
-      `<span class="summary-item">🏦 ${counts.bank} Bank</span>` +
-      `<span class="summary-item">⛽ ${counts.fuel} Fuel</span>` +
+      `<span class="summary-item">\uD83D\uDC8A ${counts.pharmacy} Pharmacy</span>` +
+      `<span class="summary-item">\uD83C\uDFE5 ${counts.hospital} Hospital</span>` +
+      `<span class="summary-item">\uD83C\uDF7D\uFE0F ${counts.restaurant} Restaurant</span>` +
+      `<span class="summary-item">\u2615 ${counts.cafe} Cafe</span>` +
+      `<span class="summary-item">\uD83C\uDFE7 ${counts.atm} ATM</span>` +
+      `<span class="summary-item">\uD83C\uDFE6 ${counts.bank} Bank</span>` +
+      `<span class="summary-item">\u26FD ${counts.fuel} Fuel</span>` +
+      `<span class="summary-item">\uD83D\uDE8F ${counts.halt} Halting</span>` +
       `</span>`;
 
     for (const poi of filtered) {
@@ -408,11 +401,9 @@ document.addEventListener("DOMContentLoaded", () => {
         fillColor: poi.color,
         fillOpacity: 0.95
       });
-
       marker.bindPopup(
         `<strong>${poi.icon} ${poi.name}</strong><br>` +
-        `Type: <strong>${poi.subType}</strong><br>` +
-        `Group: ${poi.category.toUpperCase()} · ~${poi.distKm.toFixed(2)} km from route`
+        `Type: <strong>${poi.subType}</strong> &middot; ~${poi.distKm.toFixed(2)} km from route`
       );
       marker.addTo(poiLayerGroup);
     }
@@ -421,14 +412,14 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderRoutesAndSelect(index) {
     activeRouteIndex = index;
     routeLayerGroup.clearLayers();
-
     routesList.innerHTML = "";
+
     routesData.forEach((route, idx) => {
-      const metrics = calculateRealisticMetrics(route.distance);
+      const metrics = calculateMetrics(route.distance);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `route-pill ${idx === index ? "active" : ""}`;
-      btn.textContent = `Route ${idx + 1}: ${metrics.distKm.toFixed(1)} km · ~${metrics.estMinutes} min`;
+      btn.textContent = `Route ${idx + 1}: ${metrics.distKm.toFixed(1)} km · ${formatMinutes(metrics.estMinutes)}`;
       btn.addEventListener("click", () => selectRoute(idx));
       routesList.appendChild(btn);
     });
@@ -445,18 +436,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const activeRoute = routesData[index];
-    const metrics = calculateRealisticMetrics(activeRoute.distance);
+    const metrics = calculateMetrics(activeRoute.distance);
     distanceValue.textContent = `${metrics.distKm.toFixed(1)} km`;
+    timeValue.textContent = formatMinutes(metrics.estMinutes);
     fareValue.textContent =
-      selectedVehicle === "bus"
-        ? `~₹${metrics.estFare} (approx)`
-        : `₹${metrics.estFare}`;
+      selectedVehicle === "bus" ? `~\u20B9${metrics.estFare} (approx)` : `\u20B9${metrics.estFare}`;
 
     const activeLatLngs = activeRoute.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
     map.fitBounds(L.latLngBounds(activeLatLngs), { padding: [36, 36] });
-
-    if (startMarker) startMarker.bringToFront();
-    if (endMarker) endMarker.bringToFront();
   }
 
   async function selectRoute(index) {
@@ -490,7 +477,6 @@ document.addEventListener("DOMContentLoaded", () => {
         geocodePlace(startText),
         geocodePlace(destText)
       ]);
-
       setStartEndPins(startCoord, destCoord, startCoord.label, destCoord.label);
       routesData = await fetchOsrmRoutes(startCoord, destCoord);
       routesBox.style.display = "block";
@@ -540,7 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (endMarker) map.removeLayer(endMarker);
     routesBox.style.display = "none";
     stopsSummary.style.display = "none";
-    resetFareDisplay();
+    resetStats();
     statusMessage.textContent = "Cleared. Enter starting point and destination.";
   });
 
@@ -558,7 +544,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("#filterGroup .filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.filter;
-
       if (key === "all") {
         activeFilters = new Set(["all"]);
       } else {
@@ -568,11 +553,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           activeFilters.add(key);
         }
-        if (activeFilters.size === 0) {
-          activeFilters.add("all");
-        }
+        if (activeFilters.size === 0) activeFilters.add("all");
       }
-
       syncFilterButtons();
       renderPoiMarkers();
     });
