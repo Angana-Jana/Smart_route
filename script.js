@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  function sampleRouteCoords(coords, maxSamples = 180) {
+  function sampleRouteCoords(coords, maxSamples = 200) {
     if (!Array.isArray(coords) || coords.length <= maxSamples) return coords || [];
     const step = Math.ceil(coords.length / maxSamples);
     const sampled = [];
@@ -202,46 +202,74 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function fetchCorridorPois(coords) {
-    const [s, w, n, e] = buildBboxFromCoords(coords);
+    const [s, w, n, e] = buildBboxFromCoords(coords, 0.025);
     const query = `
       [out:json][timeout:25];
       (
-        node["amenity"~"pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel"](${s},${w},${n},${e});
+        nwr["amenity"~"pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel"](${s},${w},${n},${e});
       );
-      out body;
+      out center;
     `;
-    const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      body: query
-    });
-    if (!res.ok) throw new Error(`Overpass error (${res.status})`);
-    const data = await res.json();
+
+    const endpoints = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter"
+    ];
+
+    let data = null;
+    let lastError = null;
+
+    for (const endpoint of endpoints) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+          },
+          body: "data=" + encodeURIComponent(query)
+        });
+        if (!res.ok) throw new Error(`Overpass error (${res.status})`);
+        data = await res.json();
+        if (data?.elements) break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+
+    if (!data || !Array.isArray(data.elements)) {
+      throw lastError || new Error("Could not load stops from Overpass.");
+    }
 
     const sampledRoute = sampleRouteCoords(coords);
     const seen = new Set();
     const results = [];
 
-    for (const el of data.elements || []) {
+    for (const el of data.elements) {
       const info = classifyPoi(el.tags);
       if (!info) continue;
 
-      const distKm = distanceToRouteKm(el.lat, el.lon, sampledRoute);
+      const lat = el.lat ?? el.center?.lat;
+      const lon = el.lon ?? el.center?.lon;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+      const distKm = distanceToRouteKm(lat, lon, sampledRoute);
       if (distKm > CORRIDOR_RADIUS_KM) continue;
 
       const name = el.tags?.name || info.subType;
-      const key = `${info.subType}-${name.toLowerCase()}-${el.lat.toFixed(3)}-${el.lon.toFixed(3)}`;
+      const key = `${info.subType}-${name.toLowerCase()}-${lat.toFixed(3)}-${lon.toFixed(3)}`;
       if (seen.has(key)) continue;
       seen.add(key);
 
       results.push({
         id: el.id,
-        lat: el.lat,
-        lon: el.lon,
+        lat,
+        lon,
         name,
         distKm,
         ...info
       });
     }
+
     return results;
   }
 
