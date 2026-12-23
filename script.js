@@ -5,15 +5,30 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
-  // Use OpenStreetMap directly so CartoDB "API KEY REQUIRED" tiles do not appear
-  const osmTiles = L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors"
+  // Primary: OpenStreetMap (no API key required)
+  const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors"
+  });
+
+  // Fallback: OpenTopoMap (only if OSM fails repeatedly)
+  const topoFallback = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution: "&copy; OpenTopoMap contributors"
+  });
+
+  let osmTileErrors = 0;
+  osmTiles.on("tileerror", () => {
+    osmTileErrors += 1;
+    if (osmTileErrors >= 8 && !map.hasLayer(topoFallback)) {
+      map.removeLayer(osmTiles);
+      topoFallback.addTo(map);
     }
-  );
+  });
   osmTiles.addTo(map);
+
+  setTimeout(() => map.invalidateSize(), 200);
+  window.addEventListener("resize", () => map.invalidateSize());
 
   const routeLayerGroup = L.layerGroup().addTo(map);
   const poiLayerGroup = L.layerGroup().addTo(map);
@@ -89,21 +104,13 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
 
-    const q = query.toLowerCase().includes("kolkata")
-      ? query
-      : `${query}, Kolkata`;
-
+    const q = query.toLowerCase().includes("kolkata") ? query : `${query}, Kolkata`;
     const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
-    const res = await fetch(url, {
-      headers: {
-        Accept: "application/json"
-      }
-    });
-    if (!res.ok) {
-      throw new Error(`Geocoding service error (${res.status}).`);
-    }
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`Geocoding error (${res.status})`);
     const data = await res.json();
     if (!data.length) throw new Error(`Location not found: ${query}`);
+
     return {
       lat: parseFloat(data[0].lat),
       lon: parseFloat(data[0].lon),
@@ -149,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return null;
   }
 
-  function buildBboxFromCoords(coords, padDeg = 0.02) {
+  function buildBboxFromCoords(coords, padDeg = 0.015) {
     let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
     for (const [lon, lat] of coords) {
       if (lat < minLat) minLat = lat;
@@ -173,10 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
       method: "POST",
       body: query
     });
+    if (!res.ok) throw new Error(`Overpass error (${res.status})`);
     const data = await res.json();
+
     const seen = new Set();
     const results = [];
-
     for (const el of data.elements || []) {
       const info = classifyPoi(el.tags);
       if (!info) continue;
