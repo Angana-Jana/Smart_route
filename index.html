@@ -4,107 +4,106 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SmartRoute</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app-shell">
-    <section class="card hero-card">
-      <div class="hero-header">
-        <div>
-          <h1>SmartRoute</h1>
-          <p class="subtitle">
-            Possible routes + ATMs, banks, food &amp; medical shops within 2 km of the route (1 map).
-          </p>
-        </div>
-        <span class="badge">Leaflet + OSRM + Overpass</span>
-      </div>
+  <main class="page-shell">
+    <section class="panel">
+      <header class="header">
+        <h1>SmartRoute</h1>
+        <p class="subtitle">
+          Possible routes + ATMs, banks, food, medical shops &amp; halting stations within 2 km of the route (1 map).
+        </p>
+        <div class="meta-line">Leaflet &middot; OSRM &middot; Overpass</div>
+      </header>
 
-      <div class="form-grid">
+      <div class="grid-2">
         <div class="field">
           <label for="startingPoint">Starting point</label>
-          <input
-            id="startingPoint"
-            type="text"
-            placeholder="Auto-detecting or type (e.g., Bidhannagar Station)"
-          />
-          <button type="button" id="locateBtn" class="secondary-btn">📍 Detect current location</button>
+          <input id="startingPoint" type="text" placeholder="e.g. Gorabazar, South Dumdum" />
         </div>
-
         <div class="field">
           <label for="destination">Destination</label>
-          <input
-            id="destination"
-            type="text"
-            placeholder="Enter destination (e.g., Karigari Bhawan, Kolkata)"
-          />
+          <input id="destination" type="text" placeholder="e.g. Karigari Bhawan" />
         </div>
       </div>
 
-      <div class="section-block">
-        <span class="section-title">Vehicles &amp; fare estimate</span>
-        <div class="chip-group" id="vehicleGroup">
-          <button type="button" class="chip-btn active" data-vehicle="car" data-rate="8">🚗 Car / Bike</button>
-          <button type="button" class="chip-btn" data-vehicle="cab" data-rate="14">🚕 Cab / Auto</button>
-          <button type="button" class="chip-btn" data-vehicle="bus" data-rate="2.5">🚌 Bus</button>
-          <button type="button" class="chip-btn" data-vehicle="walk" data-rate="0">🚶 Walking</button>
-        </div>
+      <div class="locate-row">
+        <button id="locateBtn" type="button" class="secondary-btn">Detect current location</button>
       </div>
 
-      <div class="fare-grid">
-        <div class="fare-box">
-          <span class="fare-label">Approx. distance (km)</span>
-          <strong id="distanceValue">Auto-filled from route</strong>
+      <div class="section-title">Vehicles &amp; fare estimate</div>
+      <div id="vehicleGroup" class="chip-row">
+        <button type="button" class="chip-btn active" data-vehicle="car">Car / Bike</button>
+        <button type="button" class="chip-btn" data-vehicle="cab">Cab / Auto</button>
+        <button type="button" class="chip-btn" data-vehicle="bus">Bus</button>
+        <button type="button" class="chip-btn" data-vehicle="walk">Walking</button>
+      </div>
+
+      <div class="stats-strip">
+        <div>
+          <div class="stat-label">Approx. distance (km)</div>
+          <div id="distanceValue" class="stat-value">Auto-filled from route</div>
         </div>
-        <div class="fare-box">
-          <span class="fare-label">Est. fare</span>
-          <strong id="fareValue">₹0</strong>
+        <div>
+          <div class="stat-label">Est. time</div>
+          <div id="timeValue" class="stat-value">--</div>
+        </div>
+        <div>
+          <div class="stat-label">Est. fare</div>
+          <div id="fareValue" class="stat-value">&#8377;0</div>
         </div>
       </div>
 
       <div class="action-row">
-        <button type="button" id="findRouteBtn" class="primary-btn">Find routes &amp; corridor stops</button>
-        <button type="button" id="swapBtn" class="ghost-btn">Swap ⇅</button>
-        <button type="button" id="clearBtn" class="ghost-btn">Clear</button>
-      </div>
-    </section>
-
-    <section class="card map-card">
-      <div class="section-block">
-        <span class="section-title">Filter markers within 2 km of selected route (multi-select)</span>
-        <div class="chip-group" id="filterGroup">
-          <button type="button" class="filter-btn active" data-filter="all">All</button>
-          <button type="button" class="filter-btn" data-filter="atm">🏧 ATM</button>
-          <button type="button" class="filter-btn" data-filter="bank">🏦 Bank</button>
-          <button type="button" class="filter-btn" data-filter="food">🍽️ Food</button>
-          <button type="button" class="filter-btn" data-filter="medical">🏥 Medical</button>
-          <button type="button" class="filter-btn" data-filter="fuel">⛽ Fuel</button>
-        </div>
+        <button id="findRouteBtn" type="button" class="primary-btn">Find routes &amp; corridor stops</button>
+        <button id="swapBtn" type="button" class="secondary-btn">Swap &#8645;</button>
+        <button id="clearBtn" type="button" class="secondary-btn">Clear</button>
       </div>
 
-      <div class="legend-strip" aria-label="Map legend">
+      <div class="section-title">Filter markers within 2 km of selected route (multi-select)</div>
+      <div id="filterGroup" class="filter-row">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="atm">&#127975; ATM</button>
+        <button type="button" class="filter-btn" data-filter="bank">&#127974; Bank</button>
+        <button type="button" class="filter-btn" data-filter="food">&#127869; Food</button>
+        <button type="button" class="filter-btn" data-filter="medical">&#127973; Medical</button>
+        <button type="button" class="filter-btn" data-filter="fuel">&#9981; Fuel</button>
+        <button type="button" class="filter-btn" data-filter="halt">&#128655; Halting</button>
+      </div>
+
+      <div class="legend-bar">
         <span><i class="dot dot-start"></i> Start (A)</span>
         <span><i class="dot dot-end"></i> Destination (B)</span>
-        <span><i class="dot dot-pharmacy"></i> 💊 Pharmacy</span>
-        <span><i class="dot dot-hospital"></i> 🏥 Hospital</span>
-        <span><i class="dot dot-restaurant"></i> 🍽️ Restaurant</span>
-        <span><i class="dot dot-cafe"></i> ☕ Cafe</span>
+        <span>&#128138; Pharmacy</span>
+        <span>&#127973; Hospital</span>
+        <span>&#127869; Restaurant</span>
+        <span>&#9749; Cafe</span>
+        <span>&#128655; Halting</span>
       </div>
 
-      <p id="statusMessage" class="status-text">Ready. Enter starting point and destination.</p>
+      <div id="statusMessage" class="status-msg">Enter starting point and destination.</div>
 
-      <div id="routesBox" class="routes-box" style="display: none;">
-        <span class="section-title">Possible routes (click to switch &amp; scan its stops)</span>
+      <div id="routesBox" class="routes-box" style="display:none;">
+        <div class="routes-label">Possible routes (click to switch &amp; scan its stops)</div>
         <div id="routesList" class="routes-list"></div>
       </div>
 
-      <div id="stopsSummary" class="stops-summary" style="display: none;"></div>
+      <div id="stopsSummary" class="stops-summary" style="display:none;"></div>
 
       <div id="map" class="map-box"></div>
     </section>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js?v=4"></script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="script.js"></script>
 </body>
 </html>
