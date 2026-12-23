@@ -34,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const routeLayerGroup = L.layerGroup().addTo(map);
   const poiLayerGroup = L.layerGroup().addTo(map);
+  const overpassCache = new Map();
 
   let startMarker = null;
   let endMarker = null;
@@ -201,50 +202,82 @@ document.addEventListener("DOMContentLoaded", () => {
     return [minLat - padDeg, minLon - padDeg, maxLat + padDeg, maxLon + padDeg];
   }
 
-  async function fetchCorridorPois(coords) {
-    const [s, w, n, e] = buildBboxFromCoords(coords, 0.025);
-    const query = `
-      [out:json][timeout:25];
-      (
-        nwr["amenity"~"pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel"](${s},${w},${n},${e});
-      );
-      out center;
-    `;
-
+  async function fetchFromOverpass(query, timeoutMs = 10000) {
     const endpoints = [
-      "https://overpass-api.de/api/interpreter",
-      "https://overpass.kumi.systems/api/interpreter"
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      "https://overpass-api.de/api/interpreter"
     ];
 
-    let data = null;
     let lastError = null;
 
     for (const endpoint of endpoints) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
       try {
         const res = await fetch(endpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
           },
-          body: "data=" + encodeURIComponent(query)
+          body: "data=" + encodeURIComponent(query),
+          signal: controller.signal
         });
-        if (!res.ok) throw new Error(`Overpass error (${res.status})`);
-        data = await res.json();
-        if (data?.elements) break;
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          lastError = new Error(`Overpass error (${res.status})`);
+          continue;
+        }
+
+        const data = await res.json();
+        if (Array.isArray(data?.elements)) {
+          return data.elements;
+        }
       } catch (err) {
-        lastError = err;
+        clearTimeout(timer);
+        lastError = err?.name === "AbortError"
+          ? new Error("Overpass timeout")
+          : err;
       }
     }
 
-    if (!data || !Array.isArray(data.elements)) {
-      throw lastError || new Error("Could not load stops from Overpass.");
+    throw lastError || new Error("All Overpass mirrors failed.");
+  }
+
+  async function fetchCorridorPois(coords) {
+    const [s, w, n, e] = buildBboxFromCoords(coords, 0.022);
+    const cacheKey = `${s.toFixed(3)},${w.toFixed(3)},${n.toFixed(3)},${e.toFixed(3)}`;
+
+    if (overpassCache.has(cacheKey)) {
+      return overpassCache.get(cacheKey);
+    }
+
+    const amenityRegex = "pharmacy|hospital|clinic|doctors|restaurant|cafe|fast_food|atm|bank|fuel";
+    const nwrQuery = `
+      [out:json][timeout:15];
+      nwr["amenity"~"${amenityRegex}"](${s},${w},${n},${e});
+      out center;
+    `;
+    const nodeOnlyQuery = `
+      [out:json][timeout:12];
+      node["amenity"~"${amenityRegex}"](${s},${w},${n},${e});
+      out body;
+    `;
+
+    let elements = null;
+    try {
+      elements = await fetchFromOverpass(nwrQuery, 9000);
+    } catch {
+      elements = await fetchFromOverpass(nodeOnlyQuery, 9000);
     }
 
     const sampledRoute = sampleRouteCoords(coords);
     const seen = new Set();
     const results = [];
 
-    for (const el of data.elements) {
+    for (const el of elements) {
       const info = classifyPoi(el.tags);
       if (!info) continue;
 
@@ -270,6 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    overpassCache.set(cacheKey, results);
     return results;
   }
 
