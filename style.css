@@ -317,11 +317,12 @@ html[data-theme="dark"] .header h1 {
   box-shadow: var(--btn-shadow);
   cursor: pointer;
   z-index: 1;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
     background 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease,
-    color 0.3s ease;
+    color 0.28s ease;
 }
 
 .btn-label {
@@ -338,29 +339,49 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Water Droplet Burst / Radial Dot Fill Animation */
+/* Smooth Multi-Droplet Scatter Fill Animation (60fps Hardware Accelerated) */
 .liquid-btn {
   --fill-color: #2563eb;
 }
 
+/* Droplet Layer 1: Scattered Small Drops */
 .liquid-btn::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -40%;
   border-radius: inherit;
   z-index: 1;
   opacity: 0;
   pointer-events: none;
+  will-change: transform, opacity;
   background:
-    radial-gradient(circle at 20% 35%, var(--fill-color) 0%, var(--fill-color) 32%, transparent 36%),
-    radial-gradient(circle at 52% 68%, var(--fill-color) 0%, var(--fill-color) 34%, transparent 38%),
-    radial-gradient(circle at 80% 32%, var(--fill-color) 0%, var(--fill-color) 32%, transparent 36%),
-    radial-gradient(circle at 38% 22%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 32%),
-    radial-gradient(circle at 68% 74%, var(--fill-color) 0%, var(--fill-color) 30%, transparent 34%),
-    radial-gradient(circle at 50% 50%, var(--fill-color) 0%, var(--fill-color) 100%);
-  background-size: 0% 0%;
-  background-repeat: no-repeat;
-  background-position: 20% 35%, 52% 68%, 80% 32%, 38% 22%, 68% 74%, 50% 50%;
+    radial-gradient(circle at 18% 28%, var(--fill-color) 0%, var(--fill-color) 16%, transparent 18%),
+    radial-gradient(circle at 78% 22%, var(--fill-color) 0%, var(--fill-color) 14%, transparent 16%),
+    radial-gradient(circle at 46% 74%, var(--fill-color) 0%, var(--fill-color) 18%, transparent 20%),
+    radial-gradient(circle at 82% 72%, var(--fill-color) 0%, var(--fill-color) 15%, transparent 17%),
+    radial-gradient(circle at 24% 78%, var(--fill-color) 0%, var(--fill-color) 13%, transparent 15%),
+    radial-gradient(circle at 54% 34%, var(--fill-color) 0%, var(--fill-color) 17%, transparent 19%),
+    var(--fill-color);
+  transform: scale(0.15) rotate(-8deg);
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease;
+}
+
+/* Specular Liquid Glass Reflection + Secondary Ripple Layer */
+.liquid-btn::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 8%;
+  right: 8%;
+  height: 44%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.44), transparent);
+  border-radius: 999px;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
 }
 
 .liquid-btn.active {
@@ -374,35 +395,39 @@ html[data-theme="dark"] .header h1 {
 
 .liquid-btn.active::after {
   opacity: 1;
-  animation: dropletColorFill 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: scale(1) rotate(0deg);
+  animation: scatteredDroplets 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Specular Liquid Glass Reflection on Active Buttons */
 .liquid-btn.active::before {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 8%;
-  right: 8%;
-  height: 44%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.42), transparent);
-  border-radius: 999px;
-  z-index: 2;
-  pointer-events: none;
+  opacity: 1;
 }
 
-@keyframes dropletColorFill {
+@keyframes scatteredDroplets {
   0% {
-    background-size: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+    opacity: 0.2;
+    transform: scale(0.2) rotate(-10deg);
+    clip-path: circle(12% at 15% 25%);
   }
-  35% {
-    background-size: 46% 90%, 42% 85%, 44% 88%, 35% 70%, 38% 76%, 30% 60%;
+  25% {
+    opacity: 0.85;
+    transform: scale(0.55) rotate(6deg);
+    clip-path: circle(38% at 75% 30%);
   }
-  70% {
-    background-size: 115% 220%, 110% 210%, 115% 220%, 100% 200%, 105% 210%, 120% 240%;
+  50% {
+    opacity: 0.95;
+    transform: scale(0.85) rotate(-4deg);
+    clip-path: circle(65% at 30% 75%);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.06) rotate(2deg);
+    clip-path: circle(105% at 60% 55%);
   }
   100% {
-    background-size: 220% 420%, 220% 420%, 220% 420%, 220% 420%, 220% 420%, 220% 420%;
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    clip-path: circle(150% at 50% 50%);
   }
 }
 
@@ -631,7 +656,7 @@ html[data-theme="dark"] .header h1 {
 .summary-item.cat-fuel { border-left: 3.5px solid #d97706; }
 .summary-item.cat-halt { border-left: 3.5px solid #6366f1; }
 
-/* Map Container & Dark Mode Sync (Zero API Key Needed) */
+/* Map Container & Dark Mode Sync */
 .map-box {
   width: 100%;
   height: 390px;
