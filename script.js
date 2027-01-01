@@ -1,4 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Dark / Light Theme Toggle with persistence
+  const themeToggle = document.getElementById("themeToggle");
+  const savedTheme = localStorage.getItem("smartroute-theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  if (themeToggle) {
+    themeToggle.checked = savedTheme === "dark";
+    themeToggle.addEventListener("change", () => {
+      const nextTheme = themeToggle.checked ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", nextTheme);
+      localStorage.setItem("smartroute-theme", nextTheme);
+    });
+  }
+
   const CORRIDOR_RADIUS_KM = 2.0;
 
   const map = L.map("map", {
@@ -141,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function resetStats() {
-    distanceValue.textContent = "Auto-filled from route";
+    distanceValue.textContent = "Auto-filled";
     timeValue.textContent = "--";
     fareValue.textContent = "\u20B90";
   }
@@ -213,16 +226,16 @@ document.addEventListener("DOMContentLoaded", () => {
       return { category: "food", icon: "\uD83C\uDF7D\uFE0F", subType: "Restaurant", color: "#f97316" };
     }
     if (tags.amenity === "atm") {
-      return { category: "atm", icon: "\uD83C\uDFE7", subType: "ATM", color: "#0f766e" };
+      return { category: "atm", icon: "\uD83C\uDFE7", subType: "ATM", color: "#0d9488" };
     }
     if (tags.amenity === "bank") {
       return { category: "bank", icon: "\uD83C\uDFE6", subType: "Bank", color: "#1d4ed8" };
     }
     if (tags.amenity === "fuel") {
-      return { category: "fuel", icon: "\u26FD", subType: "Fuel", color: "#ca8a04" };
+      return { category: "fuel", icon: "\u26FD", subType: "Fuel", color: "#d97706" };
     }
     if (tags.highway === "bus_stop" || tags.public_transport === "stop_position" || tags.railway === "station") {
-      return { category: "halt", icon: "\uD83D\uDE8F", subType: "Halting", color: "#4f46e5" };
+      return { category: "halt", icon: "\uD83D\uDE8F", subType: "Halting", color: "#6366f1" };
     }
     return null;
   }
@@ -383,14 +396,14 @@ document.addEventListener("DOMContentLoaded", () => {
     stopsSummary.innerHTML =
       `<span class="summary-lead">Showing <strong>${filtered.length}</strong> pins (${filterText})</span>` +
       `<span class="summary-chips">` +
-      `<span class="summary-item">\uD83D\uDC8A ${counts.pharmacy} Pharmacy</span>` +
-      `<span class="summary-item">\uD83C\uDFE5 ${counts.hospital} Hospital</span>` +
-      `<span class="summary-item">\uD83C\uDF7D\uFE0F ${counts.restaurant} Restaurant</span>` +
-      `<span class="summary-item">\u2615 ${counts.cafe} Cafe</span>` +
-      `<span class="summary-item">\uD83C\uDFE7 ${counts.atm} ATM</span>` +
-      `<span class="summary-item">\uD83C\uDFE6 ${counts.bank} Bank</span>` +
-      `<span class="summary-item">\u26FD ${counts.fuel} Fuel</span>` +
-      `<span class="summary-item">\uD83D\uDE8F ${counts.halt} Halting</span>` +
+      `<span class="summary-item cat-pharmacy">\uD83D\uDC8A ${counts.pharmacy} Pharmacy</span>` +
+      `<span class="summary-item cat-hospital">\uD83C\uDFE5 ${counts.hospital} Hospital</span>` +
+      `<span class="summary-item cat-restaurant">\uD83C\uDF7D\uFE0F ${counts.restaurant} Restaurant</span>` +
+      `<span class="summary-item cat-cafe">\u2615 ${counts.cafe} Cafe</span>` +
+      `<span class="summary-item cat-atm">\uD83C\uDFE7 ${counts.atm} ATM</span>` +
+      `<span class="summary-item cat-bank">\uD83C\uDFE6 ${counts.bank} Bank</span>` +
+      `<span class="summary-item cat-fuel">\u26FD ${counts.fuel} Fuel</span>` +
+      `<span class="summary-item cat-halt">\uD83D\uDE8F ${counts.halt} Halting</span>` +
       `</span>`;
 
     for (const poi of filtered) {
@@ -418,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const metrics = calculateMetrics(route.distance);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `route-pill ${idx === index ? "active" : ""}`;
+      btn.className = `route-pill glass-btn ${idx === index ? "active" : ""}`;
       btn.textContent = `Route ${idx + 1}: ${metrics.distKm.toFixed(1)} km · ${formatMinutes(metrics.estMinutes)}`;
       btn.addEventListener("click", () => selectRoute(idx));
       routesList.appendChild(btn);
@@ -428,7 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const latLngs = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
       const isSelected = idx === index;
       L.polyline(latLngs, {
-        color: isSelected ? "#1d4ed8" : "#94a3b8",
+        color: isSelected ? "#2563eb" : "#94a3b8",
         weight: isSelected ? 6 : 4,
         opacity: isSelected ? 0.92 : 0.55,
         dashArray: isSelected ? null : "6 6"
@@ -443,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selectedVehicle === "bus" ? `~\u20B9${metrics.estFare} (approx)` : `\u20B9${metrics.estFare}`;
 
     const activeLatLngs = activeRoute.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-    map.fitBounds(L.latLngBounds(activeLatLngs), { padding: [36, 36] });
+    map.fitBounds(L.latLngBounds(activeLatLngs), { padding: [32, 32] });
   }
 
   async function selectRoute(index) {
