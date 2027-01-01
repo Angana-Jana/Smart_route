@@ -29,12 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Dark / Light Theme Toggle with Organic Liquid Spread from Button
+  // Dark / Light Theme Toggle with Smooth GPU Liquid Spread from Button
   const themeToggle = document.getElementById("themeToggle");
   const themeThumb = document.getElementById("themeThumb");
   const savedTheme = localStorage.getItem("smartroute-theme") || "light";
 
-  // Create reusable liquid overlay element
+  // Create reusable liquid blob overlay positioned directly behind the toggle switch
   const liquidOverlay = document.createElement("div");
   liquidOverlay.className = "theme-liquid-overlay";
   document.body.appendChild(liquidOverlay);
@@ -42,11 +42,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function setTheme(theme, animate = false) {
     if (animate && themeToggle) {
       const rect = themeToggle.parentElement.getBoundingClientRect();
-      const tx = ((rect.left + rect.width / 2) / window.innerWidth) * 100;
-      const ty = ((rect.top + rect.height / 2) / window.innerHeight) * 100;
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
 
-      liquidOverlay.style.setProperty("--tx", `${tx}%`);
-      liquidOverlay.style.setProperty("--ty", `${ty}%`);
+      liquidOverlay.style.left = `${centerX}px`;
+      liquidOverlay.style.top = `${centerY}px`;
       liquidOverlay.className = `theme-liquid-overlay ${theme === "dark" ? "to-dark" : "to-light"}`;
 
       // Force reflow to restart animation smoothly
@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.documentElement.setAttribute("data-theme", theme);
         if (themeThumb) themeThumb.textContent = theme === "dark" ? "🌙" : "☀️";
         localStorage.setItem("smartroute-theme", theme);
-      }, 240);
+      }, 220);
     } else {
       document.documentElement.setAttribute("data-theme", theme);
       if (themeToggle) themeToggle.checked = theme === "dark";
