@@ -579,7 +579,7 @@ html[data-theme="dark"] .header h1 {
   word-break: break-word;
 }
 
-/* Action Buttons & Flowing Primary Button */
+/* Action Buttons & Flicker-Free GPU-Accelerated Primary Button */
 .action-row {
   display: flex;
   flex-direction: column;
@@ -596,57 +596,60 @@ html[data-theme="dark"] .header h1 {
 .primary-btn {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   width: 100%;
   padding: 13px 20px;
   border-radius: 15px;
   border: 1px solid rgba(255, 255, 255, 0.45);
-  background: linear-gradient(120deg, #1d4ed8, #2563eb, #4f46e5, #0ea5e9, #1d4ed8);
-  background-size: 300% 300%;
+  background: linear-gradient(120deg, #1d4ed8, #2563eb, #4f46e5, #0ea5e9);
   color: #ffffff;
   font-size: 0.98rem;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
-  animation: routeGradientFlow 6s ease infinite;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 
+/* Smooth GPU Shine Wave using transform instead of left */
 .primary-btn::before {
   content: "";
   position: absolute;
   top: 0;
-  left: -120%;
-  width: 60%;
+  left: 0;
+  width: 55%;
   height: 100%;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.42),
     transparent
   );
-  transform: skewX(-22deg);
-  animation: routeShineWave 3.6s ease-in-out infinite;
+  transform: translateX(-180%) skewX(-22deg);
+  animation: routeShineWaveGPU 3.6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .primary-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) translateZ(0);
   box-shadow: 0 14px 32px rgba(37, 99, 235, 0.52), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
 }
 
 .primary-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.96) translateZ(0);
 }
 
-@keyframes routeGradientFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes routeShineWave {
-  0% { left: -120%; }
-  45% { left: 140%; }
-  100% { left: 140%; }
+@keyframes routeShineWaveGPU {
+  0% {
+    transform: translateX(-180%) skewX(-22deg);
+  }
+  45%, 100% {
+    transform: translateX(320%) skewX(-22deg);
+  }
 }
 
 .secondary-btn {
