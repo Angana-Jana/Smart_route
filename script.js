@@ -1,17 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Dark / Light Theme Toggle with persistence
-  const themeToggle = document.getElementById("themeToggle");
-  const savedTheme = localStorage.getItem("smartroute-theme") || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  if (themeToggle) {
-    themeToggle.checked = savedTheme === "dark";
-    themeToggle.addEventListener("change", () => {
-      const nextTheme = themeToggle.checked ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", nextTheme);
-      localStorage.setItem("smartroute-theme", nextTheme);
-    });
-  }
-
   const CORRIDOR_RADIUS_KM = 2.0;
 
   const map = L.map("map", {
@@ -20,25 +7,72 @@ document.addEventListener("DOMContentLoaded", () => {
     maxZoom: 18
   });
 
-  const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // Theme-synced CartoDB Tile Layers (Light & Dark)
+  const lightTiles = L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    {
+      maxZoom: 19,
+      subdomains: "abcd",
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    }
+  );
+
+  const darkTiles = L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    {
+      maxZoom: 19,
+      subdomains: "abcd",
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    }
+  );
+
+  const osmFallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   });
 
-  const topoFallback = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", {
-    maxZoom: 17,
-    attribution: "&copy; OpenTopoMap contributors"
-  });
+  let currentTileLayer = null;
+  let tileErrorCount = 0;
 
-  let osmTileErrors = 0;
-  osmTiles.on("tileerror", () => {
-    osmTileErrors += 1;
-    if (osmTileErrors >= 8 && !map.hasLayer(topoFallback)) {
-      map.removeLayer(osmTiles);
-      topoFallback.addTo(map);
+  function applyMapTheme(theme) {
+    if (currentTileLayer) {
+      map.removeLayer(currentTileLayer);
     }
-  });
-  osmTiles.addTo(map);
+    tileErrorCount = 0;
+    currentTileLayer = theme === "dark" ? darkTiles : lightTiles;
+
+    currentTileLayer.off("tileerror").on("tileerror", () => {
+      tileErrorCount += 1;
+      if (tileErrorCount >= 8 && currentTileLayer !== osmFallback) {
+        map.removeLayer(currentTileLayer);
+        currentTileLayer = osmFallback;
+        currentTileLayer.addTo(map);
+      }
+    });
+
+    currentTileLayer.addTo(map);
+  }
+
+  // Dark / Light Theme Toggle with Sun & Half Moon Emoji
+  const themeToggle = document.getElementById("themeToggle");
+  const themeThumb = document.getElementById("themeThumb");
+  const savedTheme = localStorage.getItem("smartroute-theme") || "light";
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (themeToggle) themeToggle.checked = theme === "dark";
+    if (themeThumb) themeThumb.textContent = theme === "dark" ? "🌙" : "☀️";
+    applyMapTheme(theme);
+    localStorage.setItem("smartroute-theme", theme);
+  }
+
+  setTheme(savedTheme);
+
+  if (themeToggle) {
+    themeToggle.addEventListener("change", () => {
+      setTheme(themeToggle.checked ? "dark" : "light");
+    });
+  }
 
   setTimeout(() => map.invalidateSize(), 200);
   window.addEventListener("resize", () => map.invalidateSize());
@@ -431,8 +465,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const metrics = calculateMetrics(route.distance);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `route-pill glass-btn ${idx === index ? "active" : ""}`;
-      btn.textContent = `Route ${idx + 1}: ${metrics.distKm.toFixed(1)} km · ${formatMinutes(metrics.estMinutes)}`;
+      btn.className = `route-pill glass-btn liquid-btn ${idx === index ? "active" : ""}`;
+      btn.innerHTML = `<span class="btn-label">Route ${idx + 1}: ${metrics.distKm.toFixed(1)} km &middot; ${formatMinutes(metrics.estMinutes)}</span>`;
       btn.addEventListener("click", () => selectRoute(idx));
       routesList.appendChild(btn);
     });
