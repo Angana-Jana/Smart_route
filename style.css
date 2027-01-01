@@ -65,36 +65,37 @@
 }
 
 html[data-theme="dark"] {
-  --bg-canvas: linear-gradient(135deg, #050810 0%, #0b1120 55%, #0f172a 100%);
+  --bg-canvas: linear-gradient(135deg, #070c18 0%, #0d162a 55%, #111b33 100%);
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --text-subtle: #94a3b8;
 
-  /* Pure iPhone-style Liquid Glass Surfaces (Dark) */
-  --glass-bg: rgba(15, 23, 42, 0.46);
-  --glass-sub-bg: rgba(30, 41, 59, 0.36);
-  --glass-btn-bg: rgba(255, 255, 255, 0.08);
-  --glass-btn-hover: rgba(255, 255, 255, 0.16);
-  --glass-border: rgba(255, 255, 255, 0.22);
-  --glass-border-subtle: rgba(148, 163, 184, 0.24);
+  /* Translucent Blue-Gray Liquid Glass (Dark) */
+  --glass-bg: rgba(18, 30, 54, 0.54);
+  --glass-sub-bg: rgba(25, 41, 72, 0.44);
+  --glass-btn-bg: rgba(96, 165, 250, 0.08);
+  --glass-btn-hover: rgba(96, 165, 250, 0.18);
+  --glass-border: rgba(96, 165, 250, 0.32);
+  --glass-border-subtle: rgba(96, 165, 250, 0.18);
 
+  /* Deep Blue-Tinted Liquid Shadows */
   --glass-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.58),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.42);
+    0 22px 52px rgba(7, 12, 24, 0.72),
+    inset 0 1.5px 2px rgba(147, 197, 253, 0.28),
+    inset 0 -1.5px 2px rgba(7, 12, 24, 0.6);
   --btn-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.38),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.26),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+    0 6px 18px rgba(7, 12, 24, 0.45),
+    inset 0 1.5px 1.5px rgba(239, 246, 255, 0.18),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.45);
 
   /* Input - Dark */
-  --input-bg: rgba(15, 23, 42, 0.52);
-  --input-focus-ring: rgba(96, 165, 250, 0.38);
+  --input-bg: rgba(11, 19, 36, 0.62);
+  --input-focus-ring: rgba(96, 165, 250, 0.42);
 
   /* Ambient Orbs - Dark */
-  --orb-1: rgba(37, 99, 235, 0.36);
-  --orb-2: rgba(124, 58, 237, 0.32);
-  --orb-3: rgba(16, 185, 129, 0.24);
+  --orb-1: rgba(37, 99, 235, 0.38);
+  --orb-2: rgba(124, 58, 237, 0.34);
+  --orb-3: rgba(16, 185, 129, 0.26);
 
   /* Toggle Switch - Dark */
   --switch-track: rgba(51, 65, 85, 0.85);
@@ -156,6 +157,8 @@ body {
 }
 
 .glass-card {
+  position: relative;
+  overflow: hidden;
   background: var(--glass-bg);
   backdrop-filter: blur(30px) saturate(200%);
   -webkit-backdrop-filter: blur(30px) saturate(200%);
@@ -164,6 +167,24 @@ body {
   padding: 16px 14px;
   box-shadow: var(--glass-shadow);
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Subtle Glass Card Specular Highlight */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 2%;
+  right: 2%;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  border-radius: 999px;
+  pointer-events: none;
 }
 
 .glass-subcard {
@@ -339,36 +360,40 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Smooth Multi-Droplet Scatter Fill Animation (60fps Hardware Accelerated) */
+/* Multi-Directional Scattered Water-Droplet Fill Animation */
 .liquid-btn {
   --fill-color: #2563eb;
 }
 
-/* Droplet Layer 1: Scattered Small Drops */
 .liquid-btn::after {
   content: "";
   position: absolute;
-  inset: -40%;
+  inset: 0;
   border-radius: inherit;
   z-index: 1;
   opacity: 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  background:
-    radial-gradient(circle at 18% 28%, var(--fill-color) 0%, var(--fill-color) 16%, transparent 18%),
-    radial-gradient(circle at 78% 22%, var(--fill-color) 0%, var(--fill-color) 14%, transparent 16%),
-    radial-gradient(circle at 46% 74%, var(--fill-color) 0%, var(--fill-color) 18%, transparent 20%),
-    radial-gradient(circle at 82% 72%, var(--fill-color) 0%, var(--fill-color) 15%, transparent 17%),
-    radial-gradient(circle at 24% 78%, var(--fill-color) 0%, var(--fill-color) 13%, transparent 15%),
-    radial-gradient(circle at 54% 34%, var(--fill-color) 0%, var(--fill-color) 17%, transparent 19%),
-    var(--fill-color);
-  transform: scale(0.15) rotate(-8deg);
-  transition:
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.26s ease;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%);
+  background-position:
+    12% 18%,
+    88% 20%,
+    16% 84%,
+    84% 82%,
+    50% 10%,
+    50% 90%,
+    50% 50%;
+  background-size: 0px 0px;
 }
 
-/* Specular Liquid Glass Reflection + Secondary Ripple Layer */
+/* Glossy Specular Highlight on Active Button */
 .liquid-btn::before {
   content: "";
   position: absolute;
@@ -381,7 +406,7 @@ html[data-theme="dark"] .header h1 {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.3s ease;
 }
 
 .liquid-btn.active {
@@ -395,39 +420,86 @@ html[data-theme="dark"] .header h1 {
 
 .liquid-btn.active::after {
   opacity: 1;
-  transform: scale(1) rotate(0deg);
-  animation: scatteredDroplets 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: multiDropletMerge 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .liquid-btn.active::before {
   opacity: 1;
 }
 
-@keyframes scatteredDroplets {
+/* Independent Small Water Drops Coming From All Sides & Merging Smoothly */
+@keyframes multiDropletMerge {
   0% {
-    opacity: 0.2;
-    transform: scale(0.2) rotate(-10deg);
-    clip-path: circle(12% at 15% 25%);
+    background-position:
+      -10% -15%,
+      110% -10%,
+      -8% 115%,
+      108% 112%,
+      48% -20%,
+      52% 120%,
+      50% 50%;
+    background-size:
+      12px 12px,
+      10px 10px,
+      14px 14px,
+      12px 12px,
+      10px 10px,
+      12px 12px,
+      0px 0px;
   }
-  25% {
-    opacity: 0.85;
-    transform: scale(0.55) rotate(6deg);
-    clip-path: circle(38% at 75% 30%);
+  35% {
+    background-position:
+      18% 28%,
+      82% 26%,
+      22% 76%,
+      78% 74%,
+      45% 24%,
+      55% 76%,
+      50% 50%;
+    background-size:
+      28px 28px,
+      24px 24px,
+      30px 30px,
+      26px 26px,
+      22px 22px,
+      26px 26px,
+      24px 24px;
   }
-  50% {
-    opacity: 0.95;
-    transform: scale(0.85) rotate(-4deg);
-    clip-path: circle(65% at 30% 75%);
-  }
-  75% {
-    opacity: 1;
-    transform: scale(1.06) rotate(2deg);
-    clip-path: circle(105% at 60% 55%);
+  70% {
+    background-position:
+      26% 40%,
+      74% 38%,
+      30% 62%,
+      70% 62%,
+      48% 36%,
+      52% 64%,
+      50% 50%;
+    background-size:
+      110px 110px,
+      110px 110px,
+      110px 110px,
+      110px 110px,
+      110px 110px,
+      110px 110px,
+      120px 120px;
   }
   100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-    clip-path: circle(150% at 50% 50%);
+    background-position:
+      25% 50%,
+      75% 50%,
+      25% 50%,
+      75% 50%,
+      50% 50%,
+      50% 50%,
+      50% 50%;
+    background-size:
+      260px 260px,
+      260px 260px,
+      260px 260px,
+      260px 260px,
+      260px 260px,
+      260px 260px,
+      320px 320px;
   }
 }
 
