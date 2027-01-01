@@ -4,54 +4,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const map = L.map("map", {
     center: [22.5726, 88.3639],
     zoom: 12,
-    maxZoom: 18
+    maxZoom: 19
   });
 
-  // Theme-synced CartoDB Tile Layers (Light & Dark)
-  const lightTiles = L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    {
-      maxZoom: 19,
-      subdomains: "abcd",
-      attribution: "&copy; OpenStreetMap &copy; CARTO"
-    }
-  );
-
-  const darkTiles = L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    {
-      maxZoom: 19,
-      subdomains: "abcd",
-      attribution: "&copy; OpenStreetMap &copy; CARTO"
-    }
-  );
-
-  const osmFallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  // Direct OpenStreetMap Tile Layer (No API Key Required)
+  const osmTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors"
   });
 
-  let currentTileLayer = null;
+  const openTopoFallback = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    maxZoom: 17,
+    attribution: "&copy; OpenTopoMap contributors"
+  });
+
   let tileErrorCount = 0;
+  let activeTileLayer = osmTiles.addTo(map);
 
-  function applyMapTheme(theme) {
-    if (currentTileLayer) {
-      map.removeLayer(currentTileLayer);
+  activeTileLayer.on("tileerror", () => {
+    tileErrorCount += 1;
+    if (tileErrorCount >= 10 && activeTileLayer !== openTopoFallback) {
+      map.removeLayer(activeTileLayer);
+      activeTileLayer = openTopoFallback.addTo(map);
     }
-    tileErrorCount = 0;
-    currentTileLayer = theme === "dark" ? darkTiles : lightTiles;
-
-    currentTileLayer.off("tileerror").on("tileerror", () => {
-      tileErrorCount += 1;
-      if (tileErrorCount >= 8 && currentTileLayer !== osmFallback) {
-        map.removeLayer(currentTileLayer);
-        currentTileLayer = osmFallback;
-        currentTileLayer.addTo(map);
-      }
-    });
-
-    currentTileLayer.addTo(map);
-  }
+  });
 
   // Dark / Light Theme Toggle with Sun & Half Moon Emoji
   const themeToggle = document.getElementById("themeToggle");
@@ -62,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.setAttribute("data-theme", theme);
     if (themeToggle) themeToggle.checked = theme === "dark";
     if (themeThumb) themeThumb.textContent = theme === "dark" ? "🌙" : "☀️";
-    applyMapTheme(theme);
     localStorage.setItem("smartroute-theme", theme);
   }
 
