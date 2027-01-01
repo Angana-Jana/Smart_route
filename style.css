@@ -7,121 +7,144 @@
 }
 
 :root {
-  /* Light Theme Palette */
-  --bg-canvas: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #e0e7ff 100%);
-  --text-main: #0f172a;
-  --text-muted: #475569;
-  --text-subtle: #64748b;
+  /* Warm Soft Yellowish Light Theme */
+  --bg-canvas: linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fef9c3 100%);
+  --text-main: #1c1917;
+  --text-muted: #44403c;
+  --text-subtle: #57534e;
 
-  /* Liquid Glass Surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.62);
-  --glass-sub-bg: rgba(255, 255, 255, 0.48);
-  --glass-btn-bg: rgba(255, 255, 255, 0.56);
-  --glass-btn-hover: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-border-subtle: rgba(148, 163, 184, 0.32);
-  --glass-shadow: 0 12px 36px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --btn-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  /* iPhone-style Liquid Glass Surfaces (Light) */
+  --glass-bg: rgba(255, 253, 240, 0.48);
+  --glass-sub-bg: rgba(255, 255, 255, 0.42);
+  --glass-btn-bg: rgba(255, 255, 255, 0.36);
+  --glass-btn-hover: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-border-subtle: rgba(180, 140, 50, 0.25);
+
+  /* Stronger Clear Shadows for Light Theme */
+  --glass-shadow:
+    0 14px 38px rgba(120, 80, 10, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(217, 160, 40, 0.15);
+  --btn-shadow:
+    0 6px 16px rgba(92, 62, 12, 0.18),
+    0 2px 5px rgba(92, 62, 12, 0.1),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(180, 130, 30, 0.14);
 
   /* Input */
-  --input-bg: rgba(255, 255, 255, 0.72);
+  --input-bg: rgba(255, 255, 255, 0.62);
   --input-focus-ring: rgba(37, 99, 235, 0.25);
 
-  /* Ambient Orbs */
-  --orb-1: rgba(56, 189, 248, 0.42);
-  --orb-2: rgba(129, 140, 248, 0.36);
-  --orb-3: rgba(52, 211, 153, 0.28);
+  /* Ambient Orbs for Glass Refraction */
+  --orb-1: rgba(251, 191, 36, 0.42);
+  --orb-2: rgba(56, 189, 248, 0.28);
+  --orb-3: rgba(244, 114, 182, 0.22);
 
-  /* Brand & Category Colors */
-  --accent-primary: #2563eb;
-  --accent-secondary: #4f46e5;
-  --cat-all: #2563eb;
-  --cat-atm: #0d9488;
-  --cat-bank: #1d4ed8;
-  --cat-food: #f97316;
-  --cat-medical: #e11d48;
-  --cat-fuel: #d97706;
-  --cat-halt: #6366f1;
+  /* Vehicle Colors */
+  --veh-car: linear-gradient(135deg, #2563eb, #1d4ed8);
+  --veh-cab: linear-gradient(135deg, #f59e0b, #d97706);
+  --veh-bus: linear-gradient(135deg, #10b981, #059669);
+  --veh-walk: linear-gradient(135deg, #8b5cf6, #6d28d9);
+
+  /* Filter Category Colors */
+  --cat-all: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  --cat-atm: linear-gradient(135deg, #14b8a6, #0f766e);
+  --cat-bank: linear-gradient(135deg, #3b82f6, #1e40af);
+  --cat-food: linear-gradient(135deg, #fb923c, #ea580c);
+  --cat-medical: linear-gradient(135deg, #f43f5e, #be123c);
+  --cat-fuel: linear-gradient(135deg, #facc15, #ca8a04);
+  --cat-halt: linear-gradient(135deg, #818cf8, #4338ca);
+
+  /* Route Pill Active Color */
+  --route-active: linear-gradient(135deg, #0ea5e9, #2563eb);
 
   /* Toggle Switch */
-  --switch-track: rgba(203, 213, 225, 0.8);
+  --switch-track: rgba(217, 179, 80, 0.45);
   --switch-thumb: #ffffff;
 }
 
 html[data-theme="dark"] {
-  --bg-canvas: linear-gradient(135deg, #070b14 0%, #0f172a 55%, #111827 100%);
-  --text-main: #f1f5f9;
+  --bg-canvas: linear-gradient(135deg, #050810 0%, #0b1120 55%, #0f172a 100%);
+  --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --text-subtle: #94a3b8;
 
-  /* Liquid Glass Surfaces - Dark */
-  --glass-bg: rgba(15, 23, 42, 0.64);
-  --glass-sub-bg: rgba(30, 41, 59, 0.48);
-  --glass-btn-bg: rgba(30, 41, 59, 0.56);
-  --glass-btn-hover: rgba(51, 65, 85, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-border-subtle: rgba(148, 163, 184, 0.2);
-  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --btn-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  /* iPhone-style Liquid Glass Surfaces (Dark) */
+  --glass-bg: rgba(15, 23, 42, 0.56);
+  --glass-sub-bg: rgba(30, 41, 59, 0.42);
+  --glass-btn-bg: rgba(255, 255, 255, 0.08);
+  --glass-btn-hover: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-subtle: rgba(148, 163, 184, 0.22);
+
+  --glass-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+  --btn-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.35);
 
   /* Input - Dark */
-  --input-bg: rgba(15, 23, 42, 0.72);
-  --input-focus-ring: rgba(96, 165, 250, 0.32);
+  --input-bg: rgba(15, 23, 42, 0.65);
+  --input-focus-ring: rgba(96, 165, 250, 0.35);
 
   /* Ambient Orbs - Dark */
-  --orb-1: rgba(37, 99, 235, 0.28);
-  --orb-2: rgba(124, 58, 237, 0.25);
-  --orb-3: rgba(16, 185, 129, 0.18);
+  --orb-1: rgba(37, 99, 235, 0.32);
+  --orb-2: rgba(124, 58, 237, 0.28);
+  --orb-3: rgba(16, 185, 129, 0.22);
 
   /* Toggle Switch - Dark */
-  --switch-track: rgba(51, 65, 85, 0.9);
-  --switch-thumb: #38bdf8;
+  --switch-track: rgba(51, 65, 85, 0.85);
+  --switch-thumb: #1e293b;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 12px 10px 24px;
+  padding: 12px 10px 26px;
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg-canvas);
   background-attachment: fixed;
   color: var(--text-main);
   position: relative;
   overflow-x: hidden;
-  transition: background 0.35s ease, color 0.35s ease;
+  transition: background 0.4s ease, color 0.35s ease;
 }
 
-/* Soft Ambient Background Orbs for Glass Depth */
+/* Soft Ambient Background Orbs for Liquid Refraction */
 .bg-orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(72px);
+  filter: blur(78px);
   z-index: -1;
   pointer-events: none;
   transition: background 0.4s ease;
 }
 
 .orb-1 {
-  width: 260px;
-  height: 260px;
-  top: -60px;
-  left: -60px;
+  width: 280px;
+  height: 280px;
+  top: -70px;
+  left: -70px;
   background: var(--orb-1);
 }
 
 .orb-2 {
-  width: 300px;
-  height: 300px;
-  bottom: 10%;
-  right: -80px;
+  width: 320px;
+  height: 320px;
+  bottom: 8%;
+  right: -90px;
   background: var(--orb-2);
 }
 
 .orb-3 {
-  width: 220px;
-  height: 220px;
-  top: 42%;
-  left: 30%;
+  width: 240px;
+  height: 240px;
+  top: 40%;
+  left: 28%;
   background: var(--orb-3);
 }
 
@@ -134,10 +157,10 @@ body {
 
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
   border: 1px solid var(--glass-border);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 16px 14px;
   box-shadow: var(--glass-shadow);
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
@@ -145,14 +168,14 @@ body {
 
 .glass-subcard {
   background: var(--glass-sub-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  box-shadow: var(--btn-shadow);
 }
 
-/* Header & Sliding Theme Toggle */
+/* Header & Sliding Emoji Theme Toggle */
 .header-top {
   display: flex;
   align-items: center;
@@ -165,7 +188,7 @@ body {
   font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  background: linear-gradient(135deg, #1d4ed8, #0284c7);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -180,15 +203,15 @@ html[data-theme="dark"] .header h1 {
   margin-top: 3px;
   font-size: 0.78rem;
   color: var(--text-subtle);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* Sliding Dark/Light Switch */
+/* Sliding Dark/Light Switch with Sun & Half Moon Emoji */
 .theme-switch {
   position: relative;
   display: inline-block;
-  width: 54px;
-  height: 28px;
+  width: 60px;
+  height: 32px;
   flex-shrink: 0;
   cursor: pointer;
 }
@@ -203,9 +226,11 @@ html[data-theme="dark"] .header h1 {
   position: absolute;
   inset: 0;
   background: var(--switch-track);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.2);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
   transition: background 0.3s ease;
 }
 
@@ -213,16 +238,21 @@ html[data-theme="dark"] .header h1 {
   position: absolute;
   top: 2px;
   left: 3px;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--switch-thumb);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
 }
 
 .theme-switch input:checked + .slider .thumb {
-  transform: translateX(25px);
+  transform: translateX(27px);
 }
 
 /* Form Fields */
@@ -236,7 +266,7 @@ html[data-theme="dark"] .header h1 {
 .field label {
   display: block;
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 5px;
 }
@@ -244,12 +274,14 @@ html[data-theme="dark"] .header h1 {
 .field input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid var(--glass-border-subtle);
-  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 13px;
   font-size: 0.95rem;
   background: var(--input-bg);
   color: var(--text-main);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
   outline: none;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
@@ -259,8 +291,8 @@ html[data-theme="dark"] .header h1 {
 }
 
 .field input:focus {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--input-focus-ring);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px var(--input-focus-ring), inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .locate-row {
@@ -274,20 +306,28 @@ html[data-theme="dark"] .header h1 {
   color: var(--text-main);
 }
 
-/* Liquid Glass Buttons Base */
+/* iPhone Liquid Glass Button Base */
 .glass-btn {
+  position: relative;
+  overflow: hidden;
   background: var(--glass-btn-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   box-shadow: var(--btn-shadow);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+  z-index: 1;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
     background 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease,
-    color 0.2s ease;
+    color 0.28s ease;
+}
+
+.btn-label {
+  position: relative;
+  z-index: 2;
 }
 
 .glass-btn:hover {
@@ -296,10 +336,52 @@ html[data-theme="dark"] .header h1 {
 }
 
 .glass-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
-/* Chips & Filter Buttons */
+/* Universal Liquid Fill Animation (From Liquid Glass -> Colored Liquid Glass) */
+.liquid-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  z-index: 1;
+  opacity: 0;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.liquid-btn.active {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.liquid-btn.active::after {
+  width: 100%;
+  opacity: 1;
+}
+
+/* Subtle glossy specular highlight on top edge of active liquid buttons */
+.liquid-btn.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 45%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.38), transparent);
+  border-radius: 999px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Chips, Filters & Route Buttons Layout */
 .chip-row,
 .filter-row,
 .routes-list {
@@ -314,90 +396,27 @@ html[data-theme="dark"] .header h1 {
   padding: 9px 14px;
   border-radius: 999px;
   font-size: 0.86rem;
-  font-weight: 600;
-  min-height: 38px;
+  font-weight: 700;
+  min-height: 40px;
 }
 
-/* Active Vehicle & Route Pill */
-.chip-btn.active,
-.route-pill.active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
+/* Distinct Liquid Fill Colors: Vehicles */
+.chip-btn[data-vehicle="car"]::after { background: var(--veh-car); }
+.chip-btn[data-vehicle="cab"]::after { background: var(--veh-cab); }
+.chip-btn[data-vehicle="bus"]::after { background: var(--veh-bus); }
+.chip-btn[data-vehicle="walk"]::after { background: var(--veh-walk); }
 
-/* Distinct Color Styling for Each Filter Category */
-.filter-btn[data-filter="all"] {
-  border-color: rgba(37, 99, 235, 0.35);
-}
-.filter-btn[data-filter="atm"] {
-  border-color: rgba(13, 148, 136, 0.4);
-}
-.filter-btn[data-filter="bank"] {
-  border-color: rgba(29, 78, 216, 0.4);
-}
-.filter-btn[data-filter="food"] {
-  border-color: rgba(249, 115, 22, 0.4);
-}
-.filter-btn[data-filter="medical"] {
-  border-color: rgba(225, 29, 72, 0.4);
-}
-.filter-btn[data-filter="fuel"] {
-  border-color: rgba(217, 119, 6, 0.45);
-}
-.filter-btn[data-filter="halt"] {
-  border-color: rgba(99, 102, 241, 0.4);
-}
+/* Distinct Liquid Fill Colors: Filters */
+.filter-btn[data-filter="all"]::after { background: var(--cat-all); }
+.filter-btn[data-filter="atm"]::after { background: var(--cat-atm); }
+.filter-btn[data-filter="bank"]::after { background: var(--cat-bank); }
+.filter-btn[data-filter="food"]::after { background: var(--cat-food); }
+.filter-btn[data-filter="medical"]::after { background: var(--cat-medical); }
+.filter-btn[data-filter="fuel"]::after { background: var(--cat-fuel); }
+.filter-btn[data-filter="halt"]::after { background: var(--cat-halt); }
 
-.filter-btn.active[data-filter="all"] {
-  background: linear-gradient(135deg, #3b82f6, var(--cat-all));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
-}
-
-.filter-btn.active[data-filter="atm"] {
-  background: linear-gradient(135deg, #14b8a6, var(--cat-atm));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.4);
-}
-
-.filter-btn.active[data-filter="bank"] {
-  background: linear-gradient(135deg, #3b82f6, var(--cat-bank));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.4);
-}
-
-.filter-btn.active[data-filter="food"] {
-  background: linear-gradient(135deg, #fb923c, var(--cat-food));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(249, 115, 22, 0.4);
-}
-
-.filter-btn.active[data-filter="medical"] {
-  background: linear-gradient(135deg, #f43f5e, var(--cat-medical));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.4);
-}
-
-.filter-btn.active[data-filter="fuel"] {
-  background: linear-gradient(135deg, #f59e0b, var(--cat-fuel));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.42);
-}
-
-.filter-btn.active[data-filter="halt"] {
-  background: linear-gradient(135deg, #818cf8, var(--cat-halt));
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.42);
-}
+/* Liquid Fill Color: Route Selection Pills */
+.route-pill::after { background: var(--route-active); }
 
 /* Stats Strip */
 .stats-strip {
@@ -412,7 +431,7 @@ html[data-theme="dark"] .header h1 {
 .stat-label {
   font-size: 0.72rem;
   color: var(--text-subtle);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .stat-value {
@@ -423,7 +442,7 @@ html[data-theme="dark"] .header h1 {
   word-break: break-word;
 }
 
-/* Action Buttons & Premium Animated Primary Button */
+/* Action Buttons & Flowing Primary Button */
 .action-row {
   display: flex;
   flex-direction: column;
@@ -442,15 +461,15 @@ html[data-theme="dark"] .header h1 {
   overflow: hidden;
   width: 100%;
   padding: 13px 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background: linear-gradient(120deg, #1d4ed8, #2563eb, #4f46e5, #0ea5e9, #1d4ed8);
   background-size: 300% 300%;
   color: #ffffff;
   font-size: 0.98rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42), inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
   animation: routeGradientFlow 6s ease infinite;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
@@ -465,7 +484,7 @@ html[data-theme="dark"] .header h1 {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.48),
     transparent
   );
   transform: skewX(-22deg);
@@ -474,16 +493,11 @@ html[data-theme="dark"] .header h1 {
 
 .primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.52), inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
 }
 
 .primary-btn:active {
-  transform: scale(0.97);
-}
-
-.btn-text {
-  position: relative;
-  z-index: 1;
+  transform: scale(0.96);
 }
 
 @keyframes routeGradientFlow {
@@ -500,9 +514,9 @@ html[data-theme="dark"] .header h1 {
 
 .secondary-btn {
   padding: 11px 15px;
-  border-radius: 12px;
+  border-radius: 13px;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 44px;
 }
 
@@ -513,6 +527,7 @@ html[data-theme="dark"] .header h1 {
   gap: 8px 12px;
   margin-top: 14px;
   font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -537,7 +552,7 @@ html[data-theme="dark"] .header h1 {
 .status-msg {
   margin-top: 12px;
   font-size: 0.86rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
 }
 
@@ -547,7 +562,7 @@ html[data-theme="dark"] .header h1 {
 
 .routes-label {
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 6px;
 }
@@ -573,22 +588,25 @@ html[data-theme="dark"] .header h1 {
 
 .summary-item {
   background: var(--glass-btn-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.79rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-main);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.summary-item.cat-pharmacy { border-left: 3px solid #0ea5e9; }
-.summary-item.cat-hospital { border-left: 3px solid #e11d48; }
-.summary-item.cat-restaurant { border-left: 3px solid #f97316; }
-.summary-item.cat-cafe { border-left: 3px solid #8b5cf6; }
-.summary-item.cat-atm { border-left: 3px solid #0d9488; }
-.summary-item.cat-bank { border-left: 3px solid #1d4ed8; }
-.summary-item.cat-fuel { border-left: 3px solid #d97706; }
-.summary-item.cat-halt { border-left: 3px solid #6366f1; }
+.summary-item.cat-pharmacy { border-left: 3.5px solid #0ea5e9; }
+.summary-item.cat-hospital { border-left: 3.5px solid #e11d48; }
+.summary-item.cat-restaurant { border-left: 3.5px solid #f97316; }
+.summary-item.cat-cafe { border-left: 3.5px solid #8b5cf6; }
+.summary-item.cat-atm { border-left: 3.5px solid #0d9488; }
+.summary-item.cat-bank { border-left: 3.5px solid #1d4ed8; }
+.summary-item.cat-fuel { border-left: 3.5px solid #d97706; }
+.summary-item.cat-halt { border-left: 3.5px solid #6366f1; }
 
 /* Map Container */
 .map-box {
@@ -598,7 +616,7 @@ html[data-theme="dark"] .header h1 {
   border-radius: 16px;
   border: 1px solid var(--glass-border);
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
 }
 
 /* Custom Leaflet Map Pins */
@@ -634,7 +652,7 @@ html[data-theme="dark"] .header h1 {
   background: #dc2626;
 }
 
-/* Larger Screens (Tablet & Desktop) */
+/* Tablet & Desktop Enhancements */
 @media (min-width: 720px) {
   body {
     padding: 24px 16px;
