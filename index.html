@@ -25,7 +25,7 @@
           <label class="theme-switch" title="Toggle Dark / Light Mode" aria-label="Toggle dark and light theme">
             <input type="checkbox" id="themeToggle" />
             <span class="slider">
-              <span class="thumb"></span>
+              <span class="thumb" id="themeThumb">☀️</span>
             </span>
           </label>
         </div>
@@ -44,15 +44,25 @@
       </div>
 
       <div class="locate-row">
-        <button id="locateBtn" type="button" class="secondary-btn glass-btn">&#128205; Detect current location</button>
+        <button id="locateBtn" type="button" class="secondary-btn glass-btn">
+          <span class="btn-label">&#128205; Detect current location</span>
+        </button>
       </div>
 
       <div class="section-title">Vehicles &amp; fare estimate</div>
       <div id="vehicleGroup" class="chip-row">
-        <button type="button" class="chip-btn glass-btn active" data-vehicle="car">Car / Bike</button>
-        <button type="button" class="chip-btn glass-btn" data-vehicle="cab">Cab / Auto</button>
-        <button type="button" class="chip-btn glass-btn" data-vehicle="bus">Bus</button>
-        <button type="button" class="chip-btn glass-btn" data-vehicle="walk">Walking</button>
+        <button type="button" class="chip-btn glass-btn liquid-btn active" data-vehicle="car">
+          <span class="btn-label">Car / Bike</span>
+        </button>
+        <button type="button" class="chip-btn glass-btn liquid-btn" data-vehicle="cab">
+          <span class="btn-label">Cab / Auto</span>
+        </button>
+        <button type="button" class="chip-btn glass-btn liquid-btn" data-vehicle="bus">
+          <span class="btn-label">Bus</span>
+        </button>
+        <button type="button" class="chip-btn glass-btn liquid-btn" data-vehicle="walk">
+          <span class="btn-label">Walking</span>
+        </button>
       </div>
 
       <div class="stats-strip glass-subcard">
@@ -72,23 +82,41 @@
 
       <div class="action-row">
         <button id="findRouteBtn" type="button" class="primary-btn">
-          <span class="btn-text">Find routes &amp; corridor stops</span>
+          <span class="btn-label">Find routes &amp; corridor stops</span>
         </button>
         <div class="action-subrow">
-          <button id="swapBtn" type="button" class="secondary-btn glass-btn">Swap &#8645;</button>
-          <button id="clearBtn" type="button" class="secondary-btn glass-btn">Clear</button>
+          <button id="swapBtn" type="button" class="secondary-btn glass-btn">
+            <span class="btn-label">Swap &#8645;</span>
+          </button>
+          <button id="clearBtn" type="button" class="secondary-btn glass-btn">
+            <span class="btn-label">Clear</span>
+          </button>
         </div>
       </div>
 
       <div class="section-title">Filter markers within 2 km of selected route (multi-select)</div>
       <div id="filterGroup" class="filter-row">
-        <button type="button" class="filter-btn glass-btn active" data-filter="all">All</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="atm">&#127975; ATM</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="bank">&#127974; Bank</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="food">&#127869; Food</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="medical">&#127973; Medical</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="fuel">&#9981; Fuel</button>
-        <button type="button" class="filter-btn glass-btn" data-filter="halt">&#128655; Halting</button>
+        <button type="button" class="filter-btn glass-btn liquid-btn active" data-filter="all">
+          <span class="btn-label">All</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="atm">
+          <span class="btn-label">&#127975; ATM</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="bank">
+          <span class="btn-label">&#127974; Bank</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="food">
+          <span class="btn-label">&#127869; Food</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="medical">
+          <span class="btn-label">&#127973; Medical</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="fuel">
+          <span class="btn-label">&#9981; Fuel</span>
+        </button>
+        <button type="button" class="filter-btn glass-btn liquid-btn" data-filter="halt">
+          <span class="btn-label">&#128655; Halting</span>
+        </button>
       </div>
 
       <div class="legend-bar">
