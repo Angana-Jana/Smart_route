@@ -13,54 +13,54 @@
   --text-muted: #44403c;
   --text-subtle: #57534e;
 
-  /* iPhone-style Liquid Glass Surfaces (Light) */
-  --glass-bg: rgba(255, 253, 240, 0.48);
-  --glass-sub-bg: rgba(255, 255, 255, 0.42);
-  --glass-btn-bg: rgba(255, 255, 255, 0.36);
-  --glass-btn-hover: rgba(255, 255, 255, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-border-subtle: rgba(180, 140, 50, 0.25);
+  /* Pure iPhone-style Liquid Glass Surfaces (Light) */
+  --glass-bg: rgba(255, 255, 255, 0.34);
+  --glass-sub-bg: rgba(255, 255, 255, 0.30);
+  --glass-btn-bg: rgba(255, 255, 255, 0.28);
+  --glass-btn-hover: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-border-subtle: rgba(180, 140, 50, 0.22);
 
-  /* Stronger Clear Shadows for Light Theme */
+  /* Crisp Elevated Shadows for Light Theme */
   --glass-shadow:
-    0 14px 38px rgba(120, 80, 10, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(217, 160, 40, 0.15);
+    0 18px 44px rgba(120, 80, 10, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(217, 160, 40, 0.12);
   --btn-shadow:
-    0 6px 16px rgba(92, 62, 12, 0.18),
-    0 2px 5px rgba(92, 62, 12, 0.1),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1.5px 2px rgba(180, 130, 30, 0.14);
+    0 6px 16px rgba(92, 62, 12, 0.16),
+    0 2px 6px rgba(92, 62, 12, 0.08),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 2px rgba(180, 130, 30, 0.12);
 
   /* Input */
-  --input-bg: rgba(255, 255, 255, 0.62);
-  --input-focus-ring: rgba(37, 99, 235, 0.25);
+  --input-bg: rgba(255, 255, 255, 0.45);
+  --input-focus-ring: rgba(37, 99, 235, 0.28);
 
   /* Ambient Orbs for Glass Refraction */
-  --orb-1: rgba(251, 191, 36, 0.42);
-  --orb-2: rgba(56, 189, 248, 0.28);
-  --orb-3: rgba(244, 114, 182, 0.22);
+  --orb-1: rgba(251, 191, 36, 0.48);
+  --orb-2: rgba(56, 189, 248, 0.34);
+  --orb-3: rgba(244, 114, 182, 0.26);
 
   /* Vehicle Colors */
-  --veh-car: linear-gradient(135deg, #2563eb, #1d4ed8);
-  --veh-cab: linear-gradient(135deg, #f59e0b, #d97706);
-  --veh-bus: linear-gradient(135deg, #10b981, #059669);
-  --veh-walk: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  --veh-car: #2563eb;
+  --veh-cab: #d97706;
+  --veh-bus: #059669;
+  --veh-walk: #7c3aed;
 
   /* Filter Category Colors */
-  --cat-all: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  --cat-atm: linear-gradient(135deg, #14b8a6, #0f766e);
-  --cat-bank: linear-gradient(135deg, #3b82f6, #1e40af);
-  --cat-food: linear-gradient(135deg, #fb923c, #ea580c);
-  --cat-medical: linear-gradient(135deg, #f43f5e, #be123c);
-  --cat-fuel: linear-gradient(135deg, #facc15, #ca8a04);
-  --cat-halt: linear-gradient(135deg, #818cf8, #4338ca);
+  --cat-all: #2563eb;
+  --cat-atm: #0d9488;
+  --cat-bank: #1d4ed8;
+  --cat-food: #ea580c;
+  --cat-medical: #e11d48;
+  --cat-fuel: #ca8a04;
+  --cat-halt: #4f46e5;
 
   /* Route Pill Active Color */
-  --route-active: linear-gradient(135deg, #0ea5e9, #2563eb);
+  --route-active: #0284c7;
 
   /* Toggle Switch */
-  --switch-track: rgba(217, 179, 80, 0.45);
+  --switch-track: rgba(217, 179, 80, 0.42);
   --switch-thumb: #ffffff;
 }
 
@@ -70,31 +70,31 @@ html[data-theme="dark"] {
   --text-muted: #cbd5e1;
   --text-subtle: #94a3b8;
 
-  /* iPhone-style Liquid Glass Surfaces (Dark) */
-  --glass-bg: rgba(15, 23, 42, 0.56);
-  --glass-sub-bg: rgba(30, 41, 59, 0.42);
+  /* Pure iPhone-style Liquid Glass Surfaces (Dark) */
+  --glass-bg: rgba(15, 23, 42, 0.46);
+  --glass-sub-bg: rgba(30, 41, 59, 0.36);
   --glass-btn-bg: rgba(255, 255, 255, 0.08);
   --glass-btn-hover: rgba(255, 255, 255, 0.16);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-border-subtle: rgba(148, 163, 184, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-border-subtle: rgba(148, 163, 184, 0.24);
 
   --glass-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.2),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.4);
+    0 20px 48px rgba(0, 0, 0, 0.58),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.42);
   --btn-shadow:
     0 6px 18px rgba(0, 0, 0, 0.38),
-    inset 0 1px 1px rgba(255, 255, 255, 0.26),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.26),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
 
   /* Input - Dark */
-  --input-bg: rgba(15, 23, 42, 0.65);
-  --input-focus-ring: rgba(96, 165, 250, 0.35);
+  --input-bg: rgba(15, 23, 42, 0.52);
+  --input-focus-ring: rgba(96, 165, 250, 0.38);
 
   /* Ambient Orbs - Dark */
-  --orb-1: rgba(37, 99, 235, 0.32);
-  --orb-2: rgba(124, 58, 237, 0.28);
-  --orb-3: rgba(16, 185, 129, 0.22);
+  --orb-1: rgba(37, 99, 235, 0.36);
+  --orb-2: rgba(124, 58, 237, 0.32);
+  --orb-3: rgba(16, 185, 129, 0.24);
 
   /* Toggle Switch - Dark */
   --switch-track: rgba(51, 65, 85, 0.85);
@@ -118,37 +118,37 @@ body {
 .bg-orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(78px);
+  filter: blur(80px);
   z-index: -1;
   pointer-events: none;
   transition: background 0.4s ease;
 }
 
 .orb-1 {
-  width: 280px;
-  height: 280px;
-  top: -70px;
-  left: -70px;
+  width: 300px;
+  height: 300px;
+  top: -80px;
+  left: -80px;
   background: var(--orb-1);
 }
 
 .orb-2 {
-  width: 320px;
-  height: 320px;
-  bottom: 8%;
-  right: -90px;
+  width: 340px;
+  height: 340px;
+  bottom: 6%;
+  right: -100px;
   background: var(--orb-2);
 }
 
 .orb-3 {
-  width: 240px;
-  height: 240px;
-  top: 40%;
-  left: 28%;
+  width: 260px;
+  height: 260px;
+  top: 42%;
+  left: 26%;
   background: var(--orb-3);
 }
 
-/* Layout Shell - Mobile First */
+/* Layout Shell */
 .page-shell {
   width: 100%;
   max-width: 960px;
@@ -157,10 +157,10 @@ body {
 
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
   border: 1px solid var(--glass-border);
-  border-radius: 22px;
+  border-radius: 24px;
   padding: 16px 14px;
   box-shadow: var(--glass-shadow);
   transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
@@ -168,10 +168,10 @@ body {
 
 .glass-subcard {
   background: var(--glass-sub-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid var(--glass-border);
-  border-radius: 15px;
+  border-radius: 16px;
   box-shadow: var(--btn-shadow);
 }
 
@@ -206,7 +206,6 @@ html[data-theme="dark"] .header h1 {
   font-weight: 600;
 }
 
-/* Sliding Dark/Light Switch with Sun & Half Moon Emoji */
 .theme-switch {
   position: relative;
   display: inline-block;
@@ -226,8 +225,8 @@ html[data-theme="dark"] .header h1 {
   position: absolute;
   inset: 0;
   background: var(--switch-track);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
@@ -275,13 +274,13 @@ html[data-theme="dark"] .header h1 {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--glass-border);
-  border-radius: 13px;
+  border-radius: 14px;
   font-size: 0.95rem;
   background: var(--input-bg);
   color: var(--text-main);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
   outline: none;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
@@ -306,13 +305,13 @@ html[data-theme="dark"] .header h1 {
   color: var(--text-main);
 }
 
-/* iPhone Liquid Glass Button Base */
+/* Pure Liquid Glass Button Base */
 .glass-btn {
   position: relative;
   overflow: hidden;
   background: var(--glass-btn-bg);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   box-shadow: var(--btn-shadow);
@@ -322,12 +321,12 @@ html[data-theme="dark"] .header h1 {
     background 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease,
-    color 0.28s ease;
+    color 0.3s ease;
 }
 
 .btn-label {
   position: relative;
-  z-index: 2;
+  z-index: 3;
 }
 
 .glass-btn:hover {
@@ -339,49 +338,75 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Universal Liquid Fill Animation (From Liquid Glass -> Colored Liquid Glass) */
+/* Water Droplet Burst / Radial Dot Fill Animation */
+.liquid-btn {
+  --fill-color: #2563eb;
+}
+
 .liquid-btn::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 0%;
-  height: 100%;
+  inset: 0;
   border-radius: inherit;
   z-index: 1;
   opacity: 0;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 35%, var(--fill-color) 0%, var(--fill-color) 32%, transparent 36%),
+    radial-gradient(circle at 52% 68%, var(--fill-color) 0%, var(--fill-color) 34%, transparent 38%),
+    radial-gradient(circle at 80% 32%, var(--fill-color) 0%, var(--fill-color) 32%, transparent 36%),
+    radial-gradient(circle at 38% 22%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 32%),
+    radial-gradient(circle at 68% 74%, var(--fill-color) 0%, var(--fill-color) 30%, transparent 34%),
+    radial-gradient(circle at 50% 50%, var(--fill-color) 0%, var(--fill-color) 100%);
+  background-size: 0% 0%;
+  background-repeat: no-repeat;
+  background-position: 20% 35%, 52% 68%, 80% 32%, 38% 22%, 68% 74%, 50% 50%;
 }
 
 .liquid-btn.active {
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.58);
   box-shadow:
     0 8px 22px rgba(0, 0, 0, 0.22),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.6),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18);
 }
 
 .liquid-btn.active::after {
-  width: 100%;
   opacity: 1;
+  animation: dropletColorFill 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Subtle glossy specular highlight on top edge of active liquid buttons */
+/* Specular Liquid Glass Reflection on Active Buttons */
 .liquid-btn.active::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 45%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.38), transparent);
+  top: 1px;
+  left: 8%;
+  right: 8%;
+  height: 44%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.42), transparent);
   border-radius: 999px;
   z-index: 2;
   pointer-events: none;
 }
 
-/* Chips, Filters & Route Buttons Layout */
+@keyframes dropletColorFill {
+  0% {
+    background-size: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+  }
+  35% {
+    background-size: 46% 90%, 42% 85%, 44% 88%, 35% 70%, 38% 76%, 30% 60%;
+  }
+  70% {
+    background-size: 115% 220%, 110% 210%, 115% 220%, 100% 200%, 105% 210%, 120% 240%;
+  }
+  100% {
+    background-size: 220% 420%, 220% 420%, 220% 420%, 220% 420%, 220% 420%, 220% 420%;
+  }
+}
+
+/* Button Groups */
 .chip-row,
 .filter-row,
 .routes-list {
@@ -400,23 +425,21 @@ html[data-theme="dark"] .header h1 {
   min-height: 40px;
 }
 
-/* Distinct Liquid Fill Colors: Vehicles */
-.chip-btn[data-vehicle="car"]::after { background: var(--veh-car); }
-.chip-btn[data-vehicle="cab"]::after { background: var(--veh-cab); }
-.chip-btn[data-vehicle="bus"]::after { background: var(--veh-bus); }
-.chip-btn[data-vehicle="walk"]::after { background: var(--veh-walk); }
+/* Assign Individual Droplet Fill Colors */
+.chip-btn[data-vehicle="car"] { --fill-color: var(--veh-car); }
+.chip-btn[data-vehicle="cab"] { --fill-color: var(--veh-cab); }
+.chip-btn[data-vehicle="bus"] { --fill-color: var(--veh-bus); }
+.chip-btn[data-vehicle="walk"] { --fill-color: var(--veh-walk); }
 
-/* Distinct Liquid Fill Colors: Filters */
-.filter-btn[data-filter="all"]::after { background: var(--cat-all); }
-.filter-btn[data-filter="atm"]::after { background: var(--cat-atm); }
-.filter-btn[data-filter="bank"]::after { background: var(--cat-bank); }
-.filter-btn[data-filter="food"]::after { background: var(--cat-food); }
-.filter-btn[data-filter="medical"]::after { background: var(--cat-medical); }
-.filter-btn[data-filter="fuel"]::after { background: var(--cat-fuel); }
-.filter-btn[data-filter="halt"]::after { background: var(--cat-halt); }
+.filter-btn[data-filter="all"] { --fill-color: var(--cat-all); }
+.filter-btn[data-filter="atm"] { --fill-color: var(--cat-atm); }
+.filter-btn[data-filter="bank"] { --fill-color: var(--cat-bank); }
+.filter-btn[data-filter="food"] { --fill-color: var(--cat-food); }
+.filter-btn[data-filter="medical"] { --fill-color: var(--cat-medical); }
+.filter-btn[data-filter="fuel"] { --fill-color: var(--cat-fuel); }
+.filter-btn[data-filter="halt"] { --fill-color: var(--cat-halt); }
 
-/* Liquid Fill Color: Route Selection Pills */
-.route-pill::after { background: var(--route-active); }
+.route-pill { --fill-color: var(--route-active); }
 
 /* Stats Strip */
 .stats-strip {
@@ -567,7 +590,7 @@ html[data-theme="dark"] .header h1 {
   margin-bottom: 6px;
 }
 
-/* Summary Chips with Category Accent Borders */
+/* Summary Chips */
 .stops-summary {
   margin-top: 12px;
   padding: 11px 12px;
@@ -588,8 +611,8 @@ html[data-theme="dark"] .header h1 {
 
 .summary-item {
   background: var(--glass-btn-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   padding: 4px 10px;
@@ -608,7 +631,7 @@ html[data-theme="dark"] .header h1 {
 .summary-item.cat-fuel { border-left: 3.5px solid #d97706; }
 .summary-item.cat-halt { border-left: 3.5px solid #6366f1; }
 
-/* Map Container */
+/* Map Container & Dark Mode Sync (Zero API Key Needed) */
 .map-box {
   width: 100%;
   height: 390px;
@@ -617,6 +640,10 @@ html[data-theme="dark"] .header h1 {
   border: 1px solid var(--glass-border);
   overflow: hidden;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
 }
 
 /* Custom Leaflet Map Pins */
@@ -644,48 +671,26 @@ html[data-theme="dark"] .header h1 {
   font-size: 0.85rem;
 }
 
-.pin-start {
-  background: #16a34a;
-}
-
-.pin-end {
-  background: #dc2626;
-}
+.pin-start { background: #16a34a; }
+.pin-end { background: #dc2626; }
 
 /* Tablet & Desktop Enhancements */
 @media (min-width: 720px) {
-  body {
-    padding: 24px 16px;
-  }
-
-  .glass-card {
-    padding: 22px 24px;
-  }
-
+  body { padding: 24px 16px; }
+  .glass-card { padding: 22px 24px; }
   .grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
-
   .action-row {
     flex-direction: row;
     align-items: center;
   }
-
   .primary-btn {
     width: auto;
     flex: 1.5;
   }
-
-  .action-subrow {
-    flex: 1;
-  }
-
-  .stat-value {
-    font-size: 1.08rem;
-  }
-
-  .map-box {
-    height: 450px;
-  }
+  .action-subrow { flex: 1; }
+  .stat-value { font-size: 1.08rem; }
+  .map-box { height: 450px; }
 }
