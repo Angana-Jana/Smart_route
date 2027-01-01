@@ -408,7 +408,7 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Smooth GPU-Accelerated Multi-Directional Small Water Droplet Fill & Drain */
+/* Smooth Multi-Droplet: Center-Out Fill, Edges-In Drain */
 .liquid-btn {
   --fill-color: #2563eb;
 }
@@ -422,7 +422,6 @@ html[data-theme="dark"] .header h1 {
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
-  /* Multiple small scattered water droplets around the perimeter */
   background-repeat: no-repeat;
   background-image:
     radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 62%, transparent 70%),
@@ -434,21 +433,24 @@ html[data-theme="dark"] .header h1 {
     radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 62%, transparent 70%),
     radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 62%, transparent 70%),
     radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 62%, transparent 70%);
+  /* Inactive state: small droplets tucked at the center (drain goes edges -> center) */
   background-position:
-    12% 16%,
-    88% 18%,
-    14% 84%,
-    86% 82%,
-    50% 8%,
-    50% 92%,
-    6% 50%,
-    94% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
+    50% 50%,
     50% 50%;
-  background-size: 10px 10px;
+  background-size: 6px 6px;
   transform: scale(0.35);
   transition:
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.6s ease;
+    background-position 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    background-size 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease;
 }
 
 /* Glossy Specular Highlight on Active Button */
@@ -479,6 +481,17 @@ html[data-theme="dark"] .header h1 {
 .liquid-btn.active::after {
   opacity: 1;
   transform: scale(1);
+  /* Active state: droplets burst outward from the center to all sides and merge */
+  background-position:
+    12% 16%,
+    88% 18%,
+    14% 84%,
+    86% 82%,
+    50% 8%,
+    50% 92%,
+    6% 50%,
+    94% 50%,
+    50% 50%;
   background-size:
     140% 140%,
     140% 140%,
@@ -490,9 +503,10 @@ html[data-theme="dark"] .header h1 {
     140% 140%,
     160% 160%;
   transition:
-    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-    background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease;
+    background-position 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    background-size 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
 }
 
 .liquid-btn.active::before {
