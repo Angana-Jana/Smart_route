@@ -75,7 +75,7 @@ html[data-theme="dark"] {
   --glass-sub-bg: rgba(25, 41, 72, 0.44);
   --glass-btn-bg: rgba(96, 165, 250, 0.08);
   --glass-btn-hover: rgba(96, 165, 250, 0.18);
-  --glass-border: rgba(96, 165, 250, 0.32);
+  --glass-border: rgba(96, 165, 250, 0.34);
   --glass-border-subtle: rgba(96, 165, 250, 0.18);
 
   /* Deep Blue-Tinted Liquid Shadows */
@@ -102,6 +102,80 @@ html[data-theme="dark"] {
   --switch-thumb: #1e293b;
 }
 
+/* Liquid Organic Theme Transition Overlay */
+.theme-liquid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  will-change: clip-path, opacity;
+}
+
+.theme-liquid-overlay.to-dark {
+  background: radial-gradient(circle at var(--tx, 90%) var(--ty, 8%), rgba(30, 58, 138, 0.7), rgba(7, 12, 24, 0.88) 70%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-liquid-overlay.to-light {
+  background: radial-gradient(circle at var(--tx, 90%) var(--ty, 8%), rgba(254, 243, 199, 0.85), rgba(253, 230, 138, 0.72) 70%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-liquid-overlay.animate {
+  animation: liquidThemeSpread 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes liquidThemeSpread {
+  0% {
+    opacity: 0.95;
+    clip-path: polygon(
+      var(--tx, 90%) var(--ty, 8%),
+      calc(var(--tx, 90%) + 1%) calc(var(--ty, 8%) + 2%),
+      calc(var(--tx, 90%) - 1%) calc(var(--ty, 8%) + 2%)
+    );
+  }
+  28% {
+    opacity: 0.92;
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 24%,
+      82% 36%,
+      68% 22%,
+      52% 40%,
+      35% 18%,
+      18% 28%,
+      0% 14%
+    );
+  }
+  65% {
+    opacity: 0.85;
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 82%,
+      86% 96%,
+      64% 78%,
+      44% 98%,
+      24% 80%,
+      8% 92%,
+      0% 74%
+    );
+  }
+  100% {
+    opacity: 0;
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 100%,
+      0% 100%
+    );
+  }
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -112,7 +186,7 @@ body {
   color: var(--text-main);
   position: relative;
   overflow-x: hidden;
-  transition: background 0.4s ease, color 0.35s ease;
+  transition: background 0.55s ease, color 0.4s ease;
 }
 
 /* Soft Ambient Background Orbs for Liquid Refraction */
@@ -122,7 +196,7 @@ body {
   filter: blur(80px);
   z-index: -1;
   pointer-events: none;
-  transition: background 0.4s ease;
+  transition: background 0.55s ease;
 }
 
 .orb-1 {
@@ -166,7 +240,7 @@ body {
   border-radius: 24px;
   padding: 16px 14px;
   box-shadow: var(--glass-shadow);
-  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 /* Subtle Glass Card Specular Highlight */
@@ -180,7 +254,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.30),
     transparent
   );
   border-radius: 999px;
@@ -194,6 +268,7 @@ body {
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   box-shadow: var(--btn-shadow);
+  transition: background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 /* Header & Sliding Emoji Theme Toggle */
@@ -251,7 +326,7 @@ html[data-theme="dark"] .header h1 {
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
-  transition: background 0.3s ease;
+  transition: background 0.35s ease;
 }
 
 .thumb {
@@ -268,7 +343,7 @@ html[data-theme="dark"] .header h1 {
   font-size: 0.85rem;
   line-height: 1;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.35s ease;
 }
 
 .theme-switch input:checked + .slider .thumb {
@@ -303,7 +378,7 @@ html[data-theme="dark"] .header h1 {
   -webkit-backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
   outline: none;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
 }
 
 .field input::placeholder {
@@ -340,10 +415,10 @@ html[data-theme="dark"] .header h1 {
   z-index: 1;
   transition:
     transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease,
-    color 0.28s ease;
+    background 0.45s ease,
+    box-shadow 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease;
 }
 
 .btn-label {
@@ -360,7 +435,7 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Multi-Directional Scattered Water-Droplet Fill Animation */
+/* Small, Slow, Smooth Multi-Directional Water-Droplet Fill & Drain */
 .liquid-btn {
   --fill-color: #2563eb;
 }
@@ -375,22 +450,26 @@ html[data-theme="dark"] .header h1 {
   pointer-events: none;
   background-repeat: no-repeat;
   background-image:
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 65%, transparent 72%);
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
+    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%);
   background-position:
-    12% 18%,
-    88% 20%,
-    16% 84%,
-    84% 82%,
-    50% 10%,
-    50% 90%,
-    50% 50%;
-  background-size: 0px 0px;
+    -15% -20%,
+    115% -15%,
+    -12% 120%,
+    112% 118%,
+    42% -25%,
+    58% 125%,
+    -18% 48%,
+    118% 52%;
+  background-size: 6px 6px;
+  /* Smooth drain transition when deselected */
+  transition: opacity 0.65s ease, background-size 0.65s ease, background-position 0.65s ease;
 }
 
 /* Glossy Specular Highlight on Active Button */
@@ -406,7 +485,7 @@ html[data-theme="dark"] .header h1 {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.45s ease;
 }
 
 .liquid-btn.active {
@@ -420,68 +499,74 @@ html[data-theme="dark"] .header h1 {
 
 .liquid-btn.active::after {
   opacity: 1;
-  animation: multiDropletMerge 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: multiDropletSlowFill 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .liquid-btn.active::before {
   opacity: 1;
 }
 
-/* Independent Small Water Drops Coming From All Sides & Merging Smoothly */
-@keyframes multiDropletMerge {
+/* Tiny Independent Droplets Drifting In Slowly & Merging Smoothly */
+@keyframes multiDropletSlowFill {
   0% {
     background-position:
-      -10% -15%,
-      110% -10%,
-      -8% 115%,
-      108% 112%,
-      48% -20%,
-      52% 120%,
-      50% 50%;
+      -12% -18%,
+      112% -14%,
+      -10% 118%,
+      110% 115%,
+      44% -22%,
+      56% 122%,
+      -16% 50%,
+      116% 50%;
     background-size:
-      12px 12px,
-      10px 10px,
-      14px 14px,
-      12px 12px,
-      10px 10px,
-      12px 12px,
-      0px 0px;
+      7px 7px,
+      6px 6px,
+      8px 8px,
+      7px 7px,
+      6px 6px,
+      7px 7px,
+      6px 6px,
+      6px 6px;
   }
   35% {
     background-position:
-      18% 28%,
-      82% 26%,
-      22% 76%,
-      78% 74%,
-      45% 24%,
-      55% 76%,
-      50% 50%;
+      16% 24%,
+      84% 22%,
+      18% 78%,
+      82% 76%,
+      42% 22%,
+      58% 78%,
+      14% 48%,
+      86% 52%;
     background-size:
-      28px 28px,
-      24px 24px,
-      30px 30px,
-      26px 26px,
-      22px 22px,
-      26px 26px,
-      24px 24px;
+      16px 16px,
+      14px 14px,
+      18px 18px,
+      15px 15px,
+      14px 14px,
+      16px 16px,
+      15px 15px,
+      15px 15px;
   }
   70% {
     background-position:
-      26% 40%,
+      26% 42%,
       74% 38%,
-      30% 62%,
-      70% 62%,
-      48% 36%,
-      52% 64%,
-      50% 50%;
+      28% 64%,
+      72% 62%,
+      46% 36%,
+      54% 64%,
+      30% 50%,
+      70% 50%;
     background-size:
-      110px 110px,
-      110px 110px,
-      110px 110px,
-      110px 110px,
-      110px 110px,
-      110px 110px,
-      120px 120px;
+      58px 58px,
+      54px 54px,
+      62px 62px,
+      56px 56px,
+      54px 54px,
+      58px 58px,
+      56px 56px,
+      56px 56px;
   }
   100% {
     background-position:
@@ -491,15 +576,17 @@ html[data-theme="dark"] .header h1 {
       75% 50%,
       50% 50%,
       50% 50%,
+      50% 50%,
       50% 50%;
     background-size:
-      260px 260px,
-      260px 260px,
-      260px 260px,
-      260px 260px,
-      260px 260px,
-      260px 260px,
-      320px 320px;
+      280px 280px,
+      280px 280px,
+      280px 280px,
+      280px 280px,
+      280px 280px,
+      280px 280px,
+      280px 280px,
+      280px 280px;
   }
 }
 
