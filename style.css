@@ -102,77 +102,50 @@ html[data-theme="dark"] {
   --switch-thumb: #1e293b;
 }
 
-/* Liquid Organic Theme Transition Overlay */
+/* Smooth GPU-Accelerated Organic Liquid Theme Wave */
 .theme-liquid-overlay {
   position: fixed;
-  inset: 0;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
-  will-change: clip-path, opacity;
+  transform: scale(0.05) rotate(0deg);
+  filter: blur(18px);
+  will-change: transform, opacity;
 }
 
 .theme-liquid-overlay.to-dark {
-  background: radial-gradient(circle at var(--tx, 90%) var(--ty, 8%), rgba(30, 58, 138, 0.7), rgba(7, 12, 24, 0.88) 70%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.65) 0%, rgba(13, 22, 42, 0.92) 52%, rgba(7, 12, 24, 0.95) 100%);
 }
 
 .theme-liquid-overlay.to-light {
-  background: radial-gradient(circle at var(--tx, 90%) var(--ty, 8%), rgba(254, 243, 199, 0.85), rgba(253, 230, 138, 0.72) 70%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: radial-gradient(circle, rgba(254, 249, 195, 0.92) 0%, rgba(253, 230, 138, 0.85) 52%, rgba(254, 243, 199, 0.9) 100%);
 }
 
 .theme-liquid-overlay.animate {
-  animation: liquidThemeSpread 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: smoothLiquidThemeSpread 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes liquidThemeSpread {
+@keyframes smoothLiquidThemeSpread {
   0% {
-    opacity: 0.95;
-    clip-path: polygon(
-      var(--tx, 90%) var(--ty, 8%),
-      calc(var(--tx, 90%) + 1%) calc(var(--ty, 8%) + 2%),
-      calc(var(--tx, 90%) - 1%) calc(var(--ty, 8%) + 2%)
-    );
-  }
-  28% {
     opacity: 0.92;
-    clip-path: polygon(
-      0% 0%,
-      100% 0%,
-      100% 24%,
-      82% 36%,
-      68% 22%,
-      52% 40%,
-      35% 18%,
-      18% 28%,
-      0% 14%
-    );
+    transform: scale(0.08) rotate(0deg);
   }
-  65% {
-    opacity: 0.85;
-    clip-path: polygon(
-      0% 0%,
-      100% 0%,
-      100% 82%,
-      86% 96%,
-      64% 78%,
-      44% 98%,
-      24% 80%,
-      8% 92%,
-      0% 74%
-    );
+  45% {
+    opacity: 0.88;
+    transform: scale(12) rotate(18deg);
+  }
+  75% {
+    opacity: 0.45;
+    transform: scale(22) rotate(32deg);
   }
   100% {
     opacity: 0;
-    clip-path: polygon(
-      0% 0%,
-      100% 0%,
-      100% 100%,
-      0% 100%
-    );
+    transform: scale(28) rotate(40deg);
   }
 }
 
@@ -435,7 +408,7 @@ html[data-theme="dark"] .header h1 {
   transform: scale(0.95);
 }
 
-/* Small, Slow, Smooth Multi-Directional Water-Droplet Fill & Drain */
+/* Lag-Free GPU-Accelerated Water-Droplet Fill & Drain */
 .liquid-btn {
   --fill-color: #2563eb;
 }
@@ -443,33 +416,22 @@ html[data-theme="dark"] .header h1 {
 .liquid-btn::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -45%;
   border-radius: inherit;
   z-index: 1;
   opacity: 0;
   pointer-events: none;
-  background-repeat: no-repeat;
+  will-change: transform, opacity;
   background-image:
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%),
-    radial-gradient(circle, var(--fill-color) 0%, var(--fill-color) 64%, transparent 72%);
-  background-position:
-    -15% -20%,
-    115% -15%,
-    -12% 120%,
-    112% 118%,
-    42% -25%,
-    58% 125%,
-    -18% 48%,
-    118% 52%;
-  background-size: 6px 6px;
-  /* Smooth drain transition when deselected */
-  transition: opacity 0.65s ease, background-size 0.65s ease, background-position 0.65s ease;
+    radial-gradient(circle at 22% 28%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 56%),
+    radial-gradient(circle at 78% 26%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 56%),
+    radial-gradient(circle at 26% 74%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 56%),
+    radial-gradient(circle at 74% 72%, var(--fill-color) 0%, var(--fill-color) 28%, transparent 56%),
+    radial-gradient(circle at 50% 50%, var(--fill-color) 0%, var(--fill-color) 65%, transparent 80%);
+  transform: scale(0.12);
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
 }
 
 /* Glossy Specular Highlight on Active Button */
@@ -499,95 +461,11 @@ html[data-theme="dark"] .header h1 {
 
 .liquid-btn.active::after {
   opacity: 1;
-  animation: multiDropletSlowFill 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: scale(1.15);
 }
 
 .liquid-btn.active::before {
   opacity: 1;
-}
-
-/* Tiny Independent Droplets Drifting In Slowly & Merging Smoothly */
-@keyframes multiDropletSlowFill {
-  0% {
-    background-position:
-      -12% -18%,
-      112% -14%,
-      -10% 118%,
-      110% 115%,
-      44% -22%,
-      56% 122%,
-      -16% 50%,
-      116% 50%;
-    background-size:
-      7px 7px,
-      6px 6px,
-      8px 8px,
-      7px 7px,
-      6px 6px,
-      7px 7px,
-      6px 6px,
-      6px 6px;
-  }
-  35% {
-    background-position:
-      16% 24%,
-      84% 22%,
-      18% 78%,
-      82% 76%,
-      42% 22%,
-      58% 78%,
-      14% 48%,
-      86% 52%;
-    background-size:
-      16px 16px,
-      14px 14px,
-      18px 18px,
-      15px 15px,
-      14px 14px,
-      16px 16px,
-      15px 15px,
-      15px 15px;
-  }
-  70% {
-    background-position:
-      26% 42%,
-      74% 38%,
-      28% 64%,
-      72% 62%,
-      46% 36%,
-      54% 64%,
-      30% 50%,
-      70% 50%;
-    background-size:
-      58px 58px,
-      54px 54px,
-      62px 62px,
-      56px 56px,
-      54px 54px,
-      58px 58px,
-      56px 56px,
-      56px 56px;
-  }
-  100% {
-    background-position:
-      25% 50%,
-      75% 50%,
-      25% 50%,
-      75% 50%,
-      50% 50%,
-      50% 50%,
-      50% 50%,
-      50% 50%;
-    background-size:
-      280px 280px,
-      280px 280px,
-      280px 280px,
-      280px 280px,
-      280px 280px,
-      280px 280px,
-      280px 280px,
-      280px 280px;
-  }
 }
 
 /* Button Groups */
